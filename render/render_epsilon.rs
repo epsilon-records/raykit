@@ -1,12 +1,24 @@
-//! Epsilon — The Cathedral of Light
+//! Epsilon — The Cathedral of Light: the large showcase scene of this repository.
+//!
+//! A vaulted nave with nine bays runs along the Z axis. A crystal inside a halo of rings stands at
+//! `(0, 3.55, 1)` and the camera looks at it from negative Z. The file lives in `render/` beside the
+//! Python scripts but is compiled into the crate as the module `epsilon`.
+//!
+//! `docs/measurements.md` records the object counts and the render settings, and `tests/gallery.rs` checks
+//! the counts. Colours, sizes and light positions were chosen for the picture unless a comment says
+//! otherwise.
 use super::*;
 use std::f64::consts::{PI, TAU};
+/// Translation.
 fn t(x: f64, y: f64, z: f64) -> M {
     M::from_translation(v(x, y, z))
 }
+/// Scaling along the axes.
 fn s(x: f64, y: f64, z: f64) -> M {
     M::from_scale(v(x, y, z))
 }
+/// Painted stone or metal. The ambient share is less than half of the default 0.1, which keeps
+/// shadows dark next to the bright highlights.
 fn paint(color: V) -> Material {
     Material {
         color,
@@ -17,6 +29,10 @@ fn paint(color: V) -> Material {
         ..Default::default()
     }
 }
+/// Surface that looks lit from within: ambient light only, without shading.
+///
+/// The ambient term is added once per light. With the three lights below the surface shows between
+/// about 0.8 and 1.1 times its colour, depending on the channel.
 fn glow(color: V) -> Material {
     Material {
         ambient: 0.43,
@@ -25,12 +41,16 @@ fn glow(color: V) -> Material {
         ..paint(color)
     }
 }
+/// Closed unit cylinder from `y = 0` to `y = 1`.
 const CYL: Shape = Shape::Axial {
     cone: false,
     min: 0.,
     max: 1.,
     closed: true,
 };
+/// Adds a ring of blocks in the XY plane of `base`, or its upper half as an arch if `half` is set.
+///
+/// `r` is the radius of the centre line and `width` the radial half-thickness. Blocks are 5 degrees apart.
 fn ring(w: &mut World, base: M, r: f64, width: f64, half: bool, mat: Material) {
     let count = if half { 36 } else { 72 };
     for i in 0..count {
@@ -39,11 +59,18 @@ fn ring(w: &mut World, base: M, r: f64, width: f64, half: bool, mat: Material) {
             Shape::Cube,
             base * M::from_rotation_z(a)
                 * t(r, 0., 0.)
+                // 0.0437 is just above tan(2.5 degrees) = 0.04366, so neighbouring blocks touch at the
+                // outer edge without a visible gap.
                 * s(width, (r + width) * 0.0437, width * 1.6),
             mat,
         )
     }
 }
+/// Builds the cathedral and its camera. The world has no acceleration structure yet.
+///
+/// # Errors
+///
+/// Returns the parser's message if the embedded teapot file is invalid.
 pub fn epsilon() -> Result<(World, Camera), String> {
     let mut w = World::default();
     let gold = paint(v(0.68, 0.32, 0.065));
@@ -63,6 +90,7 @@ pub fn epsilon() -> Result<(World, Camera), String> {
         pattern_inverse: s(0.65, 1., 0.65) * M::from_rotation_y(PI / 4.),
         ..dark
     };
+    // The back wall glows in a gradient that is turned to run vertically.
     w.add(Shape::Plane, M::IDENTITY, floor);
     w.add(
         Shape::Cube,
@@ -74,6 +102,7 @@ pub fn epsilon() -> Result<(World, Camera), String> {
             ..glow(v(0.009, 0.025, 0.08))
         },
     );
+    // Nave: floor lines, and nine bays with a column, its ribs and rings, and a wall niche on each side.
     for side in [-1., 1.] {
         for x in [1.9, 2., 4.7] {
             w.add(
@@ -95,6 +124,7 @@ pub fn epsilon() -> Result<(World, Camera), String> {
                 )
             }
             for (y, r, h, mat) in [
+                // Column base and capital, as (height, radius, thickness, material).
                 (0., 0.89, 0.24, dark),
                 (0.24, 0.82, 0.09, gold),
                 (0.33, 0.73, 0.6, jade),
@@ -126,6 +156,7 @@ pub fn epsilon() -> Result<(World, Camera), String> {
                     if k == 0 { lamp } else { blue },
                 )
             }
+            // The arch spans both sides, so add it only once per bay.
             if side > 0. {
                 let vault = t(0., 6., z);
                 ring(&mut w, vault, 5., 0.44, true, ivory);
@@ -134,6 +165,7 @@ pub fn epsilon() -> Result<(World, Camera), String> {
             }
         }
     }
+    // Round steps under the crystal.
     for (y, r, h, mat) in [
         (0., 3.1, 0.14, dark),
         (0.14, 3., 0.05, lamp),
@@ -161,6 +193,7 @@ pub fn epsilon() -> Result<(World, Camera), String> {
             if i % 4 == 0 { blue } else { gold },
         );
     }
+    // Leaning triangles around the halo. The shear moves X by 0.16 for each unit of Y.
     let mut shear = M::IDENTITY;
     shear.y_axis.x = 0.16;
     for i in 0..24 {
@@ -172,6 +205,7 @@ pub fn epsilon() -> Result<(World, Camera), String> {
             if i % 2 == 0 { jade } else { gold },
         );
     }
+    // The halo: four full rings and 72 marks, with every sixth one longer and lit.
     for (r, width, mat) in [
         (2.25, 0.04, blue),
         (2.43, 0.11, gold),
@@ -189,6 +223,7 @@ pub fn epsilon() -> Result<(World, Camera), String> {
             if i % 6 == 0 { lamp } else { gold },
         )
     }
+    // Glass with refractive index 1.52, surrounding a small glowing core.
     let crystal = Material {
         mirror: 0.89,
         transparency: 0.84,
@@ -203,6 +238,7 @@ pub fn epsilon() -> Result<(World, Camera), String> {
         center * s(0.21, 0.44, 0.21),
         glow(v(1.7, 0.78, 0.22)),
     );
+    // Gold cones hold the crystal at both poles.
     for sign in [-1., 1.] {
         let pole =
             center * t(0., 1.94 * sign, 0.) * M::from_rotation_x(if sign > 0. { PI } else { 0. });
@@ -217,6 +253,7 @@ pub fn epsilon() -> Result<(World, Camera), String> {
             gold,
         );
     }
+    // Beads on a tilted orbit around the crystal.
     for i in 0..18 {
         let a = i as f64 * TAU / 18.;
         let r = if i % 3 == 0 { 0.235 } else { 0.105 };
@@ -229,6 +266,8 @@ pub fn epsilon() -> Result<(World, Camera), String> {
             if i % 3 == 0 { bronze } else { gold },
         )
     }
+    // Pedestals with bronze spheres, and one teapot on each side. The teapot file has Z up, so it is
+    // turned by -90 degrees about X.
     for sign in [-1., 1.] {
         let pos = t(sign * 3.35, 0., -2.);
         w.add(
@@ -259,6 +298,7 @@ pub fn epsilon() -> Result<(World, Camera), String> {
             )
         }
     }
+    // Warm light from the front left, blue from the right, pale light from the back of the nave.
     w.lights = vec![
         (v(-2.8, 6., -4.), v(1., 0.76, 0.51)),
         (v(3., 4., 0.), v(0.28, 0.58, 1.)),

@@ -1,3 +1,12 @@
+"""Render one benchmark scene with the Python renderer found on PYTHONPATH.
+
+Usage: `python_scene.py SCENE SIZE`. Each line of SCENE starts with `x y z r g b`. Three more
+numbers (reflective, transparency, refractive index) or none make a unit sphere at x y z. Six
+more make a triangle with x y z as its first corner. `examples/benchmark.rs` reads the same
+format. Writes `out.ppm` and prints two times in seconds to stderr: render, then encode and
+write.
+"""
+
 import sys
 import time
 from math import pi
@@ -6,8 +15,8 @@ from pathlib import Path
 from camera import camera, render
 from canvas import canvas_to_ppm
 from matrix import translation
-from triangle import triangle
 from sphere import sphere
+from triangle import triangle
 from tuple import color, point, point_light
 from world import world
 

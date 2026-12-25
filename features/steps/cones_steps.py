@@ -1,3 +1,5 @@
+"""Behave steps for cones: wall hits, caps and normals."""
+
 from math import sqrt
 
 from behave import given, then, when

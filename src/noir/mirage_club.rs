@@ -1,4 +1,7 @@
+//! "Mirage Club": a hotel pool at dusk, seen along its axis towards an Art Deco facade.
 use super::*;
+/// Builds the scene. The pool is the wet plane itself: loungers, towers and the hotel stand on
+/// terraces beside and behind it.
 pub(super) fn build() -> (World, Camera) {
     let mut w = setup(v(0.22, 0.15, 0.57), v(0.008, 0.015, 0.069), 0.007);
     w.lights = vec![
@@ -24,6 +27,7 @@ pub(super) fn build() -> (World, Camera) {
             ..dark()
         },
     );
+    // Everything beside the pool is built once for each side.
     for side in [-1., 1.] {
         box_at(&mut w, I, v(side * 8., 0., 4.), v(3.21, 0.29, 15.), chalk);
         box_at(
@@ -33,6 +37,7 @@ pub(super) fn build() -> (World, Camera) {
             v(0.026, 0.05, 15.),
             sea,
         );
+        // Loungers. The striped back rest is tilted about its lower edge.
         for j in 0..5 {
             let lounger = t(v(side * 5.96, 0.29, -2. + j as f64 * 2.9)) * ry(side * 1.35);
             for x in [-0.42, 0.42] {
@@ -60,6 +65,7 @@ pub(super) fn build() -> (World, Camera) {
                 },
             );
         }
+        // Parasols: 16 triangles around a pole, in alternating colours.
         for j in 0..3 {
             let m = t(v(side * 7.53, 0., 2. + 4.8 * j as f64));
             rod(&mut w, m, V::ZERO, V::Y * 3.1, 0.04, brass);
@@ -73,6 +79,7 @@ pub(super) fn build() -> (World, Camera) {
                 )
             }
         }
+        // Round towers with four balconies each.
         for z in [1., 7., 13.] {
             let m = t(v(side * 10., 0., z));
             for k in 0..4 {
@@ -103,6 +110,7 @@ pub(super) fn build() -> (World, Camera) {
             ball(&mut w, I, p + 1.24 * V::Y, V::splat(0.141), ribbon)
         }
     }
+    // The hotel: steps, stepped columns that get lower and further back from the middle, and the arch.
     let end = t(v(0., 0., 13.));
     box_at(&mut w, end, V::ZERO, v(10., 0.32, 2.4), chalk);
     for k in 0..4 {
@@ -145,6 +153,7 @@ pub(super) fn build() -> (World, Camera) {
         }
     }
     let arch = end * t(v(0., 2., -1.72));
+    // Rays of the arch, from the right (0) over the top to the left (PI).
     for i in 0..25 {
         let a = i as f64 * PI / 24.;
         box_at(
@@ -166,6 +175,7 @@ pub(super) fn build() -> (World, Camera) {
         0.159,
         ribbon,
     );
+    // Fountain jets, as parabolas of 12 rods.
     for i in 0..8 {
         let m = t(v(-3.64 + i as f64 * 1.02, 0., 6.));
         rod(&mut w, m, V::ZERO, V::Y * 0.19, 0.16, sea);
@@ -181,6 +191,7 @@ pub(super) fn build() -> (World, Camera) {
             )
         }
     }
+    // Two striped balls floating in the pool.
     for x in [-3., 3.8] {
         ball(
             &mut w,

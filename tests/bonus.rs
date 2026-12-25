@@ -1,16 +1,21 @@
+//! Tests for features beyond the main book: area lights, bounds, constructive solid geometry and textures.
 use ray_tracer::{area::*, bounds::*, texture::*, *};
+/// Asserts that two vectors are less than 1e-7 apart.
 fn near(a: V, b: V) {
     assert!(a.distance(b) < 1e-7, "{a} != {b}")
 }
+/// Unit sphere centred on `p`.
 fn ball(p: V) -> Node {
     Node::leaf(Shape::Sphere, M::from_translation(p), Material::default())
 }
+/// Ray from (x, 0, -5) along positive Z.
 fn forward(x: f64) -> Ray {
     Ray {
         o: v(x, 0., -5.),
         d: V::Z,
     }
 }
+/// Each lamp sample stays in its own cell, and jitter repeats for the same shading point.
 #[test]
 fn stratification_and_replay() {
     let mut light = AreaLight::new(V::ZERO, 4. * V::X, 4, 2. * V::Z, 2, V::ONE);
@@ -28,6 +33,7 @@ fn stratification_and_replay() {
         assert_eq!(p.z.floor() as usize, i / 4)
     }
 }
+/// A sphere that hides one of two lamp samples halves the light.
 #[test]
 fn partial_occlusion_and_phong() {
     let light = AreaLight::new(v(-2., 2., -1.), 4. * V::X, 2, 2. * V::Z, 1, V::ONE);
@@ -50,12 +56,14 @@ fn partial_occlusion_and_phong() {
         },
     );
     w.emitters.push(light);
+    // The surface point is moved 0.0001 off the plane before shading, so the lamp is 1.9999 above it.
     let cosine = 1.9999_f64 / 1.9999_f64.hypot(1.);
     near(
         w.trace(Ray { o: V::Y, d: -V::Y }, 1),
         V::splat(0.1 + 0.45 * cosine),
     )
 }
+/// Bounds of each shape, including infinite ones and a rotated sphere.
 #[test]
 fn primitive_boxes() {
     let unit = Bounds {
@@ -88,6 +96,7 @@ fn primitive_boxes() {
         v(1. + 2f64.sqrt(), 1., 2f64.sqrt()),
     )
 }
+/// A box is cut in half across its longest side.
 #[test]
 fn intervals_and_splits() {
     let mut b = Bounds::default();
@@ -108,6 +117,7 @@ fn intervals_and_splits() {
         assert_eq!(r.lo[axis], 3.);
     }
 }
+/// Dividing a group changes its structure but not its hits.
 #[test]
 fn subdivision_preserves_hits() {
     let make = || Node::Group(vec![ball(-3. * V::X), ball(V::ZERO), ball(3. * V::X)]);
@@ -127,6 +137,7 @@ fn subdivision_preserves_hits() {
     }
     assert!(w.hits(forward(8.)).is_empty())
 }
+/// Union, intersection and difference keep the right surfaces and still cast shadows.
 #[test]
 fn boolean_boundaries_and_shadows() {
     for (op, t) in [
@@ -153,6 +164,7 @@ fn boolean_boundaries_and_shadows() {
         assert!(w.hits(forward(6.)).is_empty())
     }
 }
+/// UV conventions of the projections, and textures that follow object and pattern transforms.
 #[test]
 fn uv_and_transforms() {
     assert_eq!(Projection::Sphere.uv(V::Y), [0.5, 1.]);
@@ -174,6 +186,7 @@ fn uv_and_transforms() {
     near(o.color_at(V::X * 0.7), V::X);
     near(o.color_at(V::X * 1.1), V::Y)
 }
+/// Orientation of the six cube faces, for objects and sky boxes.
 #[test]
 fn six_faces_and_corners() {
     let align = Uv::Align([V::ZERO, V::X, V::Y, V::Z, V::ONE]);
@@ -203,6 +216,7 @@ fn six_faces_and_corners() {
         near(w.trace(Ray { o: V::ZERO, d }, 1), V::splat(i as f64))
     }
 }
+/// Malformed PPM text is rejected; V points up; bilinear sampling averages the neighbours.
 #[test]
 fn image_scale_origin_and_filter() {
     for bad in [
@@ -220,6 +234,7 @@ fn image_scale_origin_and_filter() {
     near(im.sample([0., 0.], false), V::Z);
     near(im.sample([0.5, 0.5], true), V::splat(0.5))
 }
+/// OBJ materials with a texture need their image, and the colour multiplies it.
 #[test]
 fn diffuse_material_library_and_selective_sampling() {
     let source =
@@ -243,6 +258,7 @@ fn diffuse_material_library_and_selective_sampling() {
     assert!(pixel.is_finite() && pixel.length() > 0.);
 }
 
+/// Nested groups multiply their transforms, and an object can be excluded from shadows.
 #[test]
 fn parent_transforms_and_nonblocking_geometry() {
     let group = Group {

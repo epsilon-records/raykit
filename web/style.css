@@ -1,70 +1,463 @@
-@font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-Bold.ttf);font-weight:700;font-display:swap}
-*{box-sizing:border-box}
-:root{color-scheme:dark;--accent:#ff6845;--rule:#39393c}
-body{margin:auto;background:#101012;color:#f6f3eb;font:16px/1.5 Arial,sans-serif;width:min(91%,1600px)}
-a{color:inherit;text-underline-offset:4px}
-a:hover,span,small{color:var(--accent)}
-:focus-visible{outline:3px solid #fff;outline-offset:3px}
-header,nav,.brand,.links,.bar{display:flex;align-items:center;gap:12px}
-header{height:86px;justify-content:space-between;font-size:14px}
-header a,.bar a{text-decoration:none}
-.brand{font:700 25px Barlow,sans-serif;text-transform:uppercase}
-.brand strong{line-height:1}
-.brand small{display:block;margin-top:3px;font:12px/1.2 Arial,sans-serif;letter-spacing:normal;text-transform:none}
-nav{gap:36px;color:#ccc}
-section,footer{border-top:1px solid var(--rule);padding:5vw 0}
-#gallery{padding:3.3vw 0}
-small,b{font:700 12px monospace;letter-spacing:1.6px;text-transform:uppercase}
-small:before{content:'';display:inline-block;width:28px;height:2px;vertical-align:middle;background:currentColor;margin-right:12px}
-h1,h2,h3{font:700 clamp(38px,5vw,88px)/1 Barlow,sans-serif;text-transform:uppercase;margin:16px 0}
-dialog h2,h3{font-size:clamp(24px,2.4vw,48px)}
-p,.facts,footer{color:#bbbabe}
-p{max-width:67ch}
-button,.bar a{border:1px solid #56565b;background:#17171b;color:inherit;cursor:pointer;font:700 15px Arial;padding:0 16px;min-height:46px}
-[data-step],#close{font:24px Arial;padding:0;width:46px}
-button:hover,.bar a:hover{background:#38383d}
-img{display:block;width:100%;height:auto}
-.links{gap:24px;margin:20px 0 32px}
-.works{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 3%}
-.works a{display:grid;grid-template-columns:1fr auto;align-items:center;text-decoration:none;cursor:zoom-in}
-.works img{grid-column:1/-1}
-.works h3{margin:12px 0;color:inherit}
-.works b{color:var(--accent)}
-#gallery section{padding:40px 0}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin-top:32px}
-h3{color:white}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#212125;padding:24px;color:#fed2bd}
-footer{font-size:14px}
-dialog{background:#101012;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;padding:14px;color:inherit}
-dialog[open]{display:flex;flex-direction:column}
-body:has(dialog[open]){overflow:hidden}
-.bar{margin:6px 0;gap:6px}
-.bar a,#close{margin-left:auto}
-.bar a{display:flex;align-items:center}
-dialog h2,dialog p{margin:4px 0}
-#pan{flex:1;overflow:auto}
-#full{height:100%;object-fit:contain;cursor:zoom-in}
-#full.actual{width:auto;height:auto;cursor:zoom-out}
-@media(max-width:1050px){
-button,.bar a{font-size:13px;padding:0 9px}
+@font-face {
+  font-family: Barlow;
+  src: url('fonts/BarlowCondensed-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
 }
-@media(max-width:760px){
-header{height:68px}
-.works{grid-template-columns:1fr;gap:18px}
-.brand{font-size:20px;gap:6px}
-nav{display:none}
-section,#gallery,footer{padding:26px 0}
-.facts{display:block}
-.bar button,.bar a{padding:0 6px}
-dialog p{font-size:13px}
+
+/* Local stand-ins matched to Barlow's width, so headings keep their size while it loads. */
+@font-face {
+  font-family: 'Barlow Arial';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  font-weight: 700;
+  size-adjust: 68.4%;
+  ascent-override: 146.2%;
+  descent-override: 29.2%;
+  line-gap-override: 0%;
 }
-#benchmarks table{width:100%;max-width:42rem;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
-#benchmarks caption{text-align:left;color:var(--accent);padding:1em 0}
-#benchmarks th,#benchmarks td{padding:.75em .25em;border-bottom:1px solid var(--rule)}
-#benchmarks th:first-child{text-align:left;width:46%}
-@media(max-width:480px){#benchmarks table{font-size:14px}}
-.studies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1.5rem}
-.studies img{display:block;width:100%;height:auto;margin-bottom:.75rem}
-.skip{position:absolute;top:8px;left:8px;transform:translateY(-150%);background:#101012;padding:8px;z-index:1}
-.skip:focus{transform:none}
-#bonus-title{margin:0;font:inherit}
+
+@font-face {
+  font-family: 'Barlow DejaVu';
+  src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold');
+  font-weight: 700;
+  size-adjust: 61.8%;
+  ascent-override: 161.8%;
+  descent-override: 32.4%;
+  line-gap-override: 0%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+
+  --accent: #ff6845;
+  --rule: #39393c;
+}
+
+body {
+  margin: auto;
+  background: #101012;
+  color: #f6f3eb;
+  font:
+    16px/1.5 Arial,
+    sans-serif;
+  width: min(91%, 1600px);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+a:hover,
+span,
+small {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+header,
+nav,
+.brand,
+.links,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+header {
+  height: 86px;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+header a,
+.bar a {
+  text-decoration: none;
+}
+
+.brand {
+  font:
+    700 25px Barlow,
+    'Barlow Arial',
+    'Barlow DejaVu',
+    sans-serif;
+  text-transform: uppercase;
+}
+
+.brand strong {
+  line-height: 1;
+}
+
+.brand small {
+  display: block;
+  margin-top: 3px;
+  font:
+    12px/1.2 Arial,
+    sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+nav {
+  gap: 36px;
+  color: #ccc;
+}
+
+section,
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 5vw 0;
+}
+
+#gallery {
+  padding: 3.3vw 0;
+}
+
+small,
+b {
+  font: 700 12px monospace;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+small::before {
+  content: '';
+  display: inline-block;
+  width: 28px;
+  height: 2px;
+  vertical-align: middle;
+  background: currentcolor;
+  margin-right: 12px;
+}
+
+h1,
+h2,
+h3 {
+  font:
+    700 clamp(38px, 5vw, 88px) / 1 Barlow,
+    'Barlow Arial',
+    'Barlow DejaVu',
+    sans-serif;
+  text-transform: uppercase;
+  margin: 16px 0;
+}
+
+dialog h2,
+h3 {
+  font-size: clamp(24px, 2.4vw, 48px);
+}
+
+p,
+.facts,
+footer {
+  color: #bbbabe;
+}
+
+p {
+  max-width: 67ch;
+}
+
+button,
+.bar a {
+  border: 1px solid #56565b;
+  background: #17171b;
+  color: inherit;
+  cursor: pointer;
+  font:
+    700 15px Arial,
+    sans-serif;
+  padding: 0 16px;
+  min-height: 46px;
+}
+
+[data-step],
+#close {
+  font:
+    24px Arial,
+    sans-serif;
+  padding: 0;
+  width: 46px;
+}
+
+button:hover,
+.bar a:hover {
+  background: #38383d;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.links {
+  gap: 24px;
+  margin: 20px 0 32px;
+}
+
+.works {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 3%;
+}
+
+.works a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  text-decoration: none;
+  cursor: zoom-in;
+}
+
+.works picture {
+  display: contents;
+}
+
+.works img {
+  grid-column: 1/-1;
+}
+
+.works h3 {
+  margin: 12px 0;
+  color: inherit;
+}
+
+.works b {
+  color: var(--accent);
+}
+
+#gallery section {
+  padding: 40px 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+  margin-top: 32px;
+}
+
+h3 {
+  color: white;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #212125;
+  padding: 24px;
+  color: #fed2bd;
+}
+
+footer {
+  font-size: 14px;
+}
+
+/* Release notes page. */
+.notes {
+  border-top: 1px solid var(--rule);
+  padding: 26px 0;
+}
+
+.notes ul {
+  padding-left: 20px;
+}
+
+.notes li {
+  max-width: 67ch;
+  margin: 10px 0;
+  color: #bbbabe;
+  overflow-wrap: anywhere;
+}
+
+/* Links are at least 48px tall and apart, so they are easy to tap. */
+.languages {
+  margin: 12px 0 0 -12px;
+}
+
+.languages a {
+  display: inline-block;
+  padding: 14px 12px;
+}
+
+.languages [aria-current] {
+  color: #f6f3eb;
+  text-decoration: none;
+}
+
+dialog {
+  background: #101012;
+  border: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 14px;
+  color: inherit;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.bar {
+  margin: 6px 0;
+  gap: 6px;
+}
+
+.bar a,
+#close {
+  margin-left: auto;
+}
+
+.bar a {
+  display: flex;
+  align-items: center;
+}
+
+dialog h2,
+dialog p {
+  margin: 4px 0;
+}
+
+#pan {
+  flex: 1;
+  overflow: auto;
+}
+
+#full {
+  height: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+#full.actual {
+  width: auto;
+  height: auto;
+  cursor: zoom-out;
+}
+
+@media (width <= 1050px) {
+  button,
+  .bar a {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+}
+
+@media (width <= 760px) {
+  header {
+    height: 68px;
+  }
+
+  .works {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .brand {
+    font-size: 20px;
+    gap: 6px;
+  }
+
+  nav {
+    display: none;
+  }
+
+  section,
+  #gallery,
+  footer {
+    padding: 26px 0;
+  }
+
+  .facts {
+    display: block;
+  }
+
+  .bar button,
+  .bar a {
+    padding: 0 6px;
+  }
+
+  dialog p {
+    font-size: 13px;
+  }
+}
+
+#benchmarks table {
+  width: 100%;
+  max-width: 42rem;
+  border-collapse: collapse;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#benchmarks caption {
+  text-align: left;
+  color: var(--accent);
+  padding: 1em 0;
+}
+
+#benchmarks th,
+#benchmarks td {
+  padding: 0.75em 0.25em;
+  border-bottom: 1px solid var(--rule);
+}
+
+#benchmarks th:first-child {
+  text-align: left;
+  width: 46%;
+}
+
+@media (width <= 480px) {
+  #benchmarks table {
+    font-size: 14px;
+  }
+}
+
+.studies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem;
+}
+
+.studies img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.75rem;
+}
+
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-150%);
+  background: #101012;
+  padding: 8px;
+  z-index: 1;
+}
+
+.skip:focus {
+  transform: none;
+}
+
+#bonus-title {
+  margin: 0;
+  font: inherit;
+}

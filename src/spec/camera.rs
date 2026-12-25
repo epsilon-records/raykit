@@ -1,4 +1,6 @@
+//! `features/camera.feature`: pixel size, rays through pixels, and one rendered pixel.
 use super::*;
+/// Camera at the origin looking along negative Z, whose view transform is the identity.
 fn cam() -> Camera {
     Camera {
         eye: V::ZERO,
@@ -52,6 +54,7 @@ fn line_40_rendering_a_world_with_a_camera() {
         ..cam()
     };
     vec_near(
+        // Index 60 is the middle pixel (5, 5) of the 11 by 11 image.
         c.render(&default_world(), 11, 11, 1, 4)[60],
         v(0.38066, 0.47583, 0.2855),
     )

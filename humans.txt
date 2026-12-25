@@ -1,0 +1,20 @@
+/* TEAM */
+
+  Founder/Engineer: Nathaniel Houk
+  Company: Epsilon Records
+  Location: Amsterdam, Netherlands
+  Contact: hello@epsilonrecords.com
+
+/* THANKS */
+
+  Jamis Buck, author of The Ray Tracer Challenge
+  The Barlow type family, SIL Open Font License
+
+/* SITE */
+
+  Last update: 2026/12/24
+  Language: English, Dutch, German
+  Doctype: HTML5
+  Standards: HTML5, CSS3, JavaScript
+  Components: RayKit renders, Barlow Condensed
+  Software: Rust, Python, Netlify

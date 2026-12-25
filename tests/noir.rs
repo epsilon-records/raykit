@@ -1,5 +1,7 @@
+//! Checks the glow, the haze and all ten scenes of Night Signals.
 use ray_tracer::{V, noir, v};
 
+/// Black stays black, and a bright pixel spreads evenly in both directions without changing hue.
 #[test]
 fn lens_spreads_bright_energy_without_producing_light_in_darkness() {
     let mut pixels = vec![V::ZERO; 65 * 65];
@@ -14,6 +16,7 @@ fn lens_spreads_bright_energy_without_producing_light_in_darkness() {
     assert_eq!(at(31, 32).y, 0.);
 }
 
+/// Haze does nothing at distance 0 and replaces the colour far away.
 #[test]
 fn haze_converges_to_horizon() {
     let air = noir::Air {
@@ -28,6 +31,7 @@ fn haze_converges_to_horizon() {
     assert!(air.sky(V::Y).z > 0.9);
 }
 
+/// Every scene renders the same with and without the acceleration structure.
 #[test]
 fn deterministic_scene_smoke() {
     for (name, _) in noir::TITLES {

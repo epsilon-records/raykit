@@ -1,3 +1,8 @@
+"""Render the hexagon frame, which nests shapes in two levels of groups.
+
+Run from the repository root. Writes `images/groups.ppm`.
+"""
+
 import os.path
 import sys
 
@@ -24,6 +29,7 @@ if __name__ == "__main__":
     hex = hexagon()
     w.objects.append(hex)
 
+    # Width, height and field of view in radians. The eye is above the floor, 5 units back.
     cam = camera(1600, 800, pi / 2)
     cam.transform = view_transform(point(0, 1.5, -5), point(0, 1, 0), vector(0, 1, 0))
 

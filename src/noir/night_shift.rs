@@ -1,4 +1,6 @@
+//! "Night Shift": a small noodle bar beside a street of vertical neon signs, in the rain.
 use super::*;
+/// Builds the scene. The bar is built in the turned frame `m`; the street behind it is not.
 pub(super) fn build() -> (World, Camera) {
     let mut w = setup(v(0.012, 0.036, 0.091), v(0.004, 0.001, 0.02), 0.014);
     w.lights = vec![
@@ -14,6 +16,7 @@ pub(super) fn build() -> (World, Camera) {
     wet(&mut w, 0.42);
     let m = t(v(-1.3, 0., 0.04)) * ry(-0.24);
     box_at(&mut w, m, v(0., 2., 2.), v(3.35, 2., 0.18), wood);
+    // Boards of the back wall.
     for i in -12..=12 {
         box_at(
             &mut w,
@@ -23,6 +26,7 @@ pub(super) fn build() -> (World, Camera) {
             black,
         )
     }
+    // Two shelves of bottles whose heights come from the hash of their position.
     for h in [1.71, 2.64] {
         box_at(&mut w, m, v(0., h, 1.5), v(3.3, 0.039, 0.41), black);
         box_at(
@@ -88,6 +92,7 @@ pub(super) fn build() -> (World, Camera) {
         },
     );
     box_at(&mut w, m, v(0., 1.06, -0.56), v(3.37, 0.024, 0.021), paper);
+    // Stools, and a bowl with chopsticks on the counter in front of each.
     for i in -2..=2 {
         let x = i as f64 * 1.21;
         let p = v(x, 0., -1.11);
@@ -104,6 +109,7 @@ pub(super) fn build() -> (World, Camera) {
         let bowl = m * t(v(x, 1.039, -0.14));
         w.add(
             Shape::Axial {
+                // A cone cut off near its tip makes the bowl.
                 cone: true,
                 min: 0.19,
                 max: 0.388,
@@ -125,6 +131,7 @@ pub(super) fn build() -> (World, Camera) {
         }
     }
     box_at(&mut w, m, v(0., 3.93, 0.74), v(3.75, 0.14, 1.9), black);
+    // Roof tiles.
     for k in -22..=22 {
         rod(
             &mut w,
@@ -135,6 +142,7 @@ pub(super) fn build() -> (World, Camera) {
             indigo,
         )
     }
+    // Cloth banner with the name of the bar.
     for k in -4..=4 {
         let x = k as f64 * 0.647;
         box_at(&mut w, m, v(x, 3.48, -0.614), v(0.306, 0.34, 0.041), indigo);
@@ -147,11 +155,13 @@ pub(super) fn build() -> (World, Camera) {
         0.065,
         paper,
     );
+    // Paper lanterns with ribs.
     for x in [-2.57, -1.32, 0., 1.32, 2.57] {
         rod(&mut w, m, v(x, 2.82, -0.45), v(x, 3.37, -0.45), 0.02, black);
         ball(&mut w, m, v(x, 2.66, -0.45), v(0.248, 0.398, 0.248), red);
         for h in -3..=3 {
             let y = h as f64 * 0.1;
+            // Radius of the ellipsoid at height `y`, so that each rib just surrounds the paper.
             let r = 0.253 * (1. - (y / 0.4).powi(2)).sqrt();
             rod(
                 &mut w,
@@ -163,6 +173,7 @@ pub(super) fn build() -> (World, Camera) {
             )
         }
     }
+    // Menu boards.
     for i in -4..=4 {
         let x = i as f64 * 0.68;
         let plaque = m * t(v(x, 2.13, 0.96));
@@ -184,6 +195,8 @@ pub(super) fn build() -> (World, Camera) {
             )
         }
     }
+    // Eight rows of buildings along the street. The first one on the left is left out because the bar
+    // stands there.
     for i in 0..8 {
         let z = i as f64 * 4. + 4.65;
         wire(&mut w, v(0.7, 5.6, z), v(6.1, 5.8, z), 0.91, 0.023, black);

@@ -1,4 +1,7 @@
-"""Check the published trials and lossless frames."""
+"""Check the published trials and lossless frames of the first suite.
+
+Recomputes every summary value in `results.json` from the raw trials and the images.
+"""
 
 import json
 from pathlib import Path

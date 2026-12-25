@@ -1,5 +1,7 @@
+//! Tests of the core renderer: agreement with Python, parsing, optics, traversal and JPEG output.
 use ray_tracer::*;
 const POT: &str = include_str!("../files/teapot-low.obj");
+/// The teapot matches pixels captured from Python (`tests/python.rgb`) within 1e-8.
 #[test]
 fn python_pixels() {
     let (w, c) = teapot(POT).unwrap();
@@ -24,6 +26,7 @@ fn python_pixels() {
             .starts_with(&[255, 216])
     );
 }
+/// Malformed OBJ records are rejected, and relative indices, groups and polygons are accepted.
 #[test]
 fn parser() {
     let base = "v 0 0 0\nv 2 0 0\nv 2 2 0\nv 1 1 0\nv 0 2 0\n";
@@ -52,6 +55,7 @@ fn parser() {
         assert_eq!(f.groups, ["a", "b"])
     }
 }
+/// Hits at exactly known distances, and Schlick values at total reflection and normal incidence.
 #[test]
 fn analytic() {
     for s in [
@@ -75,6 +79,7 @@ fn analytic() {
     assert_eq!(schlick(0.5, 1.5, 1.), 1.);
     assert!((schlick(1., 1., 1.5) - 0.04).abs() < 1e-12);
 }
+/// Interpolated normals use the inverse transpose of the combined transform.
 #[test]
 fn nested_smooth() {
     let mut w = World::default();
@@ -88,6 +93,7 @@ fn nested_smooth() {
     })[0];
     assert!(h.n.abs_diff_eq(v(-0.1, 0.3, 0.).normalize(), 1e-10));
 }
+/// Transforming a point and back returns the point.
 #[test]
 fn inverse_roundtrip() {
     for i in 1..100 {
@@ -103,6 +109,7 @@ fn inverse_roundtrip() {
         )
     }
 }
+/// An object behind glass is invisible at depth 0 and visible once refraction is allowed.
 #[test]
 fn glass_and_recursion() {
     let mut w = World::default();
@@ -132,6 +139,8 @@ fn glass_and_recursion() {
     assert_eq!(w.trace(r, 0), V::ZERO);
     assert_eq!(w.trace(r, 2), V::X);
 }
+/// The acceleration structure finds the same hits in the same order as a full search, and the picture
+/// does not depend on the number of threads.
 #[test]
 fn traversal() {
     let (mut w, c) = teapot(POT).unwrap();
@@ -161,6 +170,7 @@ fn traversal() {
         )
     }
 }
+/// Every accepted quality decodes to the right size; quality 0 is refused.
 #[test]
 fn jpeg_roundtrip() {
     let rgb = [V::X, V::Y, V::Z, V::ONE];
@@ -171,6 +181,7 @@ fn jpeg_roundtrip() {
     }
     assert!(jpeg(&rgb, 2, 2, 0, false, false).is_err());
 }
+/// Pattern transforms apply before the pattern, and caps have upward normals.
 #[test]
 fn patterns_and_caps() {
     for (pattern, p, t) in [
@@ -207,6 +218,7 @@ fn patterns_and_caps() {
         assert_eq!(xs[0].n, V::Y);
     }
 }
+/// A ray parallel to one side of the cone has exactly one hit.
 #[test]
 fn linear_cone_root() {
     let mut w = World::default();
@@ -227,6 +239,7 @@ fn linear_cone_root() {
     assert_eq!(xs.len(), 1);
     assert!((xs[0].t - std::f64::consts::FRAC_1_SQRT_2).abs() < 1e-12)
 }
+/// The book's default world: hit distances, colour, and ambient light only when in shadow.
 #[test]
 fn default_world_center_and_shadow() {
     let mut w = World::default();
@@ -261,6 +274,7 @@ fn default_world_center_and_shadow() {
     w.lights[0].0 = V::Z * 10.;
     assert!(w.trace(r, 4).abs_diff_eq(v(0.08, 0.1, 0.06), 1e-10));
 }
+/// A triangle in nested groups keeps its barycentric coordinates.
 #[test]
 fn nested_instances() {
     let mut child = Group {

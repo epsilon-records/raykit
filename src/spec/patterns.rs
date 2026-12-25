@@ -1,20 +1,25 @@
+//! `features/patterns.feature`: the pattern functions and their object and pattern transforms.
 use super::*;
+/// White and black stripes, the default colours.
 fn stripe() -> Material {
     Material {
         pattern: Pattern::Stripe,
         ..mat()
     }
 }
+/// The test pattern that returns the position as a colour.
 fn coords() -> Material {
     Material {
         pattern: Pattern::Coordinates,
         ..mat()
     }
 }
+/// Colour at the world point `p` of a sphere with transform `obj` and pattern transform `patt`.
 fn sample(mut m: Material, obj: M, patt: M, p: V) -> V {
     m.pattern_inverse = patt.inverse();
     Object::new(Shape::Sphere, obj, m).color_at(p)
 }
+/// Checks that the checker pattern changes colour after one unit along `axis`.
 fn check(axis: V) {
     let m = Material {
         pattern: Pattern::Checker,

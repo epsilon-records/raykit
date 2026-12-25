@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://raykit.co/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://raykit.co/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://raykit.co/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://raykit.co/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://raykit.co/"/>
     <image:image><image:loc>https://raykit.co/images/noir/last-exit.jpg</image:loc></image:image>
     <image:image><image:loc>https://raykit.co/images/noir/ghost-frequency.jpg</image:loc></image:image>
     <image:image><image:loc>https://raykit.co/images/noir/floodline.jpg</image:loc></image:image>
@@ -30,5 +35,22 @@
     <image:image><image:loc>https://raykit.co/docs/bonus/tea.jpg</image:loc></image:image>
     <image:image><image:loc>https://raykit.co/docs/bonus/projections.jpg</image:loc></image:image>
     <image:image><image:loc>https://raykit.co/docs/bonus/sky.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://raykit.co/nl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://raykit.co/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://raykit.co/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://raykit.co/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://raykit.co/"/>
+  </url>
+  <url>
+    <loc>https://raykit.co/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://raykit.co/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://raykit.co/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://raykit.co/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://raykit.co/"/>
+  </url>
+  <url>
+    <loc>https://raykit.co/releases/</loc>
   </url>
 </urlset>

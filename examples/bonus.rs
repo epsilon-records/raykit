@@ -1,4 +1,7 @@
 //! Rebuild original illustrations for docs/bonus.
+//!
+//! Usage: `bonus OUTPUT_DIRECTORY`. The pictures show the features beyond the main book: area lights,
+//! bounding-volume subdivision, groups, texture mapping, sky boxes and constructive solid geometry.
 use ray_tracer::{
     area::*,
     bounds::{Node, Op},
@@ -6,6 +9,7 @@ use ray_tracer::{
     *,
 };
 use std::{fs, path::PathBuf};
+/// Matt paint with a weak highlight.
 fn mat(color: V) -> Material {
     Material {
         color,
@@ -14,14 +18,20 @@ fn mat(color: V) -> Material {
         ..Default::default()
     }
 }
+/// Uniform scale by `s`, then translation to `p`.
 fn pose(p: V, s: f64) -> M {
     M::from_translation(p) * M::from_scale(V::splat(s))
 }
+/// World with a blue-grey floor and no lights.
 fn room() -> World {
     let mut w = World::default();
     w.add(Shape::Plane, M::IDENTITY, mat(v(0.44, 0.52, 0.65)));
     w
 }
+/// Renders `w` at 480 by 270 pixels with 4 samples per axis and writes `name.jpg`.
+///
+/// The checks catch a broken scene early: every pixel must be finite, and the darkest and brightest
+/// values must differ clearly.
 fn shot(w: &World, name: &str, eye: V, target: V) {
     let cam = Camera {
         eye,
@@ -46,6 +56,7 @@ fn shot(w: &World, name: &str, eye: V, target: V) {
 fn main() {
     let gold = v(0.95, 0.37, 0.08);
     let blue = v(0.04, 0.52, 0.63);
+    // The same three spheres under a small lamp, a coarse grid of lamp samples, and a fine jittered one.
     for (name, size, n, sampling) in [
         ("compact", 0.3, 2, Sampling::Center),
         ("grid", 4., 3, Sampling::Center),
@@ -69,6 +80,7 @@ fn main() {
     }
     let mut w = room();
     w.lights.push((v(-5., 12., -8.), V::ONE));
+    // A thousand spheres in one group, split into a hierarchy.
     let mut nodes = vec![];
     for i in 0..1000 {
         let p = v(
@@ -93,6 +105,7 @@ fn main() {
         M::from_scale(v(3.8, 0.25, 1.8)),
         mat(v(0.26, 0.12, 0.08)),
     );
+    // Two teapots, each its own group. The model has Z up, hence the rotation.
     let faces = obj::parse(include_str!("../files/teapot-low.obj"), true).unwrap();
     for (x, c) in [(-1.8, blue), (1.8, gold)] {
         let transform =
@@ -115,6 +128,7 @@ fn main() {
     shot(&w, "tea", v(1., 3., -7.5), V::Y);
     let mut w = room();
     w.lights.push((v(-3., 6., -4.), V::ONE));
+    // One shape for each kind of texture projection.
     let check = Uv::Check([12, 6], gold, blue);
     w.objects[0].texture = Some(Texture::Map(
         Projection::Plane,
@@ -154,6 +168,7 @@ fn main() {
     shot(&w, "projections", v(0., 3.7, -8.5), V::Y);
     let mut w = World::default();
     w.lights.push((v(-4., 6., -4.), V::ONE));
+    // Small generated pictures serve as sky box faces and as the texture of the sphere.
     let image = |i: usize| {
         let mut ppm = String::from("P3\n64 32\n255\n");
         for y in 0..32 {
@@ -172,6 +187,7 @@ fn main() {
     );
     w.objects[0].texture = Some(Texture::Map(Projection::Sphere, image(8)));
     w.insert(Node::Csg(
+        // A cube with a spherical bite taken out of it.
         Op::Difference,
         Box::new([
             Node::leaf(

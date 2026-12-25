@@ -1,3 +1,6 @@
+//! `features/cylinders.feature`: infinite, truncated and closed cylinders of radius 1.
+//!
+//! The height limits are exclusive: a ray exactly at the minimum or maximum misses the side.
 use super::*;
 
 #[test]

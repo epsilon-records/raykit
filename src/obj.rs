@@ -1,20 +1,45 @@
 //! Indexed OBJ polygons with per-corner attributes.
+//!
+//! Supports `v`, `vn`, `vt`, `f`, `g`, `o`, `s`, `usemtl`, comments and backslash continuation.
+//! Other directives are counted and skipped. `docs/reference.md` describes the subset, and
+//! `parser.py` is the Python counterpart. [`textured`] adds a small part of MTL.
+//!
+//! Polygons are cut into triangles by ear clipping. Corners without an explicit normal in a smoothing
+//! group get one averaged from the faces around them.
 use super::*;
 use std::collections::HashMap;
+/// One triangle with the attributes that were active where its polygon was declared.
 #[derive(Clone, Debug)]
 pub struct Face {
+    /// Vertex positions in file units.
     pub points: [V; 3],
+    /// Vertex normals, or `None` for a flat face. File normals are not normalised.
     pub normals: Option<[V; 3]>,
+    /// Texture coordinates per corner, where given.
     pub uv: [Option<V>; 3],
+    /// Names from the last `g` line.
     pub groups: Vec<String>,
+    /// Name from the last `o` line, or empty.
     pub object: String,
+    /// Smoothing group. Zero is off.
     pub smoothing: u32,
+    /// Name from the last `usemtl` line.
     pub material: Option<String>,
 }
+/// Triangulate a simple polygon by ear clipping and return corner positions within `p`.
+///
+/// `warped` permits a quad that is not flat, which is cut along the diagonal from its first corner.
+/// Fails for polygons that are degenerate, not flat or cross themselves.
+///
+/// Points are first moved to the origin and scaled by the largest distance from the first corner.
+/// The tolerances are therefore relative to polygon size: 1e-12 for areas and turns, 1e-7 for
+/// distance from the plane. Why these values were chosen is not recorded.
 fn ears(p: &[V], warped: bool) -> Result<Vec<[usize; 3]>, String> {
     let size = p.iter().map(|x| x.distance(p[0])).fold(0., f64::max);
     let q: Vec<_> = p.iter().map(|x| (*x - p[0]) / size).collect();
     let mut ids: Vec<_> = (0..q.len()).collect();
+    // Sum of cross products around the outline: twice the area, along the polygon normal. It works
+    // for concave outlines too.
     let area: V = ids.iter().map(|&i| q[i].cross(q[(i + 1) % q.len()])).sum();
     if !area.is_finite() || area.length() < 1e-12 {
         return Err("degenerate polygon".into());
@@ -27,7 +52,9 @@ fn ears(p: &[V], warped: bool) -> Result<Vec<[usize; 3]>, String> {
             Err("nonplanar".into())
         };
     }
+    // Twice the signed area of a corner triangle. Positive means a left turn, so a convex corner.
     let turn = |a: usize, b: usize, c: usize| (q[b] - q[a]).cross(q[c] - q[a]).dot(n);
+    // Reject outlines where a corner lies on another edge or two edges cross.
     for &a in &ids {
         let b = (a + 1) % q.len();
         for &c in &ids {
@@ -43,6 +70,8 @@ fn ears(p: &[V], warped: bool) -> Result<Vec<[usize; 3]>, String> {
         }
     }
     let mut out = vec![];
+    // An ear is a convex corner whose triangle contains no other corner. Every simple polygon has
+    // one, so removing ears one by one always ends with a triangle.
     while ids.len() > 3 {
         let len = ids.len();
         let mut found = false;
@@ -67,6 +96,8 @@ fn ears(p: &[V], warped: bool) -> Result<Vec<[usize; 3]>, String> {
     out.push([ids[0], ids[1], ids[2]]);
     Ok(out)
 }
+/// Convert an OBJ reference to a zero-based position. Positive references count from 1, negative ones
+/// back from the latest element, and zero is invalid.
 fn index(s: &str, len: usize) -> Result<usize, String> {
     let i = s.parse::<isize>().map_err(|_| "invalid index")?;
     let j = if i < 0 { len as isize + i } else { i - 1 };
@@ -77,14 +108,21 @@ fn index(s: &str, len: usize) -> Result<usize, String> {
 }
 /// Parsed source attributes, including values not referenced by any face.
 pub struct Model {
+    /// All `v` entries in file order.
     pub positions: Vec<V>,
+    /// All `vn` entries, as written.
     pub normals: Vec<V>,
+    /// All `vt` entries. Missing components are zero.
     pub textures: Vec<V>,
+    /// Triangles in file order.
     pub faces: Vec<Face>,
+    /// Number of lines with an unsupported directive.
     pub ignored: usize,
 }
 impl Model {
     /// Attach each triangle once regardless of named group membership.
+    ///
+    /// Returns a flat group with the identity transform and one material for all faces.
     pub fn group(&self, material: Material) -> Group {
         Group {
             shapes: self
@@ -102,10 +140,22 @@ impl Model {
         }
     }
 }
+/// Like [`load`], but return only the triangles.
+///
+/// # Errors
+///
+/// See [`load`].
 pub fn parse(input: &str, warped: bool) -> Result<Vec<Face>, String> {
     Ok(load(input, warped)?.faces)
 }
+/// Parse OBJ text.
+///
 /// Set warped only for models requiring fixed-diagonal quad subdivision.
+///
+/// # Errors
+///
+/// Returns `line N: reason` for malformed numbers, references or polygons, and an unnumbered message
+/// for a continuation at the end of the file. `N` is the last line of a continued record.
 pub fn load(input: &str, warped: bool) -> Result<Model, String> {
     let mut ignored = 0;
     let (mut points, mut normals, mut uv) = (vec![], vec![], vec![]);
@@ -114,6 +164,7 @@ pub fn load(input: &str, warped: bool) -> Result<Model, String> {
     let mut smoothing = 0;
     let mut material = None;
     let mut faces = vec![];
+    // Summed face normals by object, smoothing group and vertex, for averaging at the end.
     let mut sums = HashMap::new();
     let mut pending = String::new();
     for (line, raw) in input.lines().enumerate() {
@@ -126,6 +177,7 @@ pub fn load(input: &str, warped: bool) -> Result<Model, String> {
         pending.push_str(raw);
         let fields: Vec<_> = pending.split_whitespace().collect();
         if let Some((&key, args)) = fields.split_first() {
+            // A closure so that `?` can stop at the first problem and one place adds the line number.
             (|| -> Result<(), String> {
                 match key {
                     "v" | "vn" | "vt" => {
@@ -188,6 +240,8 @@ pub fn load(input: &str, warped: bool) -> Result<Model, String> {
                             let ids = tri.map(|j| refs[j].0);
                             let pts = ids.map(|j| points[j]);
                             let [a, b, c] = pts;
+                            // Left unnormalised on purpose: its length is twice the area, so larger faces weigh more in
+                            // the average.
                             let cross = (b - a).cross(c - a);
                             if cross == V::ZERO {
                                 return Err("degenerate triangle".into());
@@ -199,6 +253,7 @@ pub fn load(input: &str, warped: bool) -> Result<Model, String> {
                                         .or_insert(V::ZERO) += cross
                                 }
                             }
+                            // Zero marks a corner whose normal is filled in below. A real `vn` is never zero.
                             let ns = tri.map(|j| refs[j].2.unwrap_or(V::ZERO));
                             faces.push((
                                 Face {
@@ -225,6 +280,7 @@ pub fn load(input: &str, warped: bool) -> Result<Model, String> {
     if !pending.is_empty() {
         return Err("unfinished continuation".into());
     }
+    // Every face has now been seen, so the sums are complete.
     let faces = faces
         .into_iter()
         .map(|(mut f, ids)| {
@@ -232,6 +288,7 @@ pub fn load(input: &str, warped: bool) -> Result<Model, String> {
                 for (i, n) in ns.iter_mut().enumerate() {
                     if *n == V::ZERO {
                         let [a, b, c] = f.points;
+                        // Fall back to the face normal without a smoothing group, or when neighbours cancel out.
                         *n = sums
                             .get(&(f.object.clone(), f.smoothing, ids[i]))
                             .and_then(|v| v.try_normalize())
@@ -252,6 +309,14 @@ pub fn load(input: &str, warped: bool) -> Result<Model, String> {
 }
 
 /// Diffuse Wavefront subset. The caller supplies image data, never implicit file access.
+///
+/// `mtl` may use `newmtl`, `Kd` and plain `map_Kd NAME`, where `NAME` is a key of `images`. Other
+/// directives are ignored. The result is a flat group ready for [`World::insert`].
+///
+/// # Errors
+///
+/// Fails for invalid OBJ, options on a supported directive, unknown materials or images, and faces
+/// with an image but no texture coordinates.
 pub fn textured(
     input: &str,
     mtl: &str,
@@ -300,6 +365,8 @@ pub fn textured(
             let [Some(a), Some(b), Some(c)] = f.uv else {
                 return Err("missing vt".into());
             };
+            // The columns are the triangle's edges, normal and origin, so the inverse maps a point on the
+            // face to its barycentric weights.
             let inverse = M::from_cols(
                 t.e.extend(0.),
                 t.f.extend(0.),

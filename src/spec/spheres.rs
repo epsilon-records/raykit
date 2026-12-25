@@ -1,4 +1,6 @@
+//! `features/spheres.feature`: hits and normals of the unit sphere.
 use super::*;
+/// Asserts the hit distances of a ray from `o` along positive Z. A tangent ray reports its hit twice.
 fn distances(o: V, expected: &[f64]) {
     assert_eq!(
         hits(Shape::Sphere, ray(o, V::Z))

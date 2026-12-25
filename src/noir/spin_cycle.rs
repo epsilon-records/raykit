@@ -1,4 +1,6 @@
+//! "Spin Cycle": a launderette at night with a trolley of folded towels and drifting soap bubbles.
 use super::*;
+/// Builds the scene. The floor is a checked, half-mirrored plane instead of the wet ground.
 pub(super) fn build() -> (World, Camera) {
     let mut w = setup(v(0.22, 0.045, 0.099), v(0.02, 0.015, 0.04), 0.003);
     w.lights = vec![
@@ -23,6 +25,7 @@ pub(super) fn build() -> (World, Camera) {
         },
     );
     let room = ry(-0.27);
+    // Fourteen columns of two machines. Colours alternate and the numbers run from 02 to 29.
     for k in -6..=7 {
         let unit = room * t(v(k as f64 * 1.73, 0., 2.8));
         for j in 0..2 {
@@ -42,6 +45,7 @@ pub(super) fn build() -> (World, Camera) {
                 0.036,
                 if j == 0 { blue } else { red },
             );
+            // One dial and two small lamps.
             for x in [0.21, 0.48, 0.64] {
                 rod(
                     &mut w,
@@ -52,6 +56,7 @@ pub(super) fn build() -> (World, Camera) {
                     if x < 0.3 { chrome() } else { white },
                 )
             }
+            // The round door: rim, drum, bulging dark window, light ring and handle.
             let p = m * t(v(0., -0.18, -0.705));
             rod(&mut w, p, V::ZERO, -V::Z * 0.11, 0.625, black);
             rod(&mut w, p, -V::Z * 0.115, -V::Z * 0.19, 0.38, chrome());
@@ -96,6 +101,7 @@ pub(super) fn build() -> (World, Camera) {
         red,
     );
     box_at(&mut w, I, v(0., 5.6, 0.), v(15., 0.11, 9.), black);
+    // Pairs of ceiling lights.
     for i in -5..6 {
         let m = room * t(v(i as f64 * 2., 5.38, -1.));
         for x in [-0.09, 0.09] {
@@ -137,6 +143,7 @@ pub(super) fn build() -> (World, Camera) {
         }
     }
     box_at(&mut w, cart, V::Y * 0.54, v(0.87, 0.037, 0.47), teal);
+    // Folded towels, each turned slightly further than the one below.
     for j in 0..6 {
         box_at(
             &mut w,
@@ -146,6 +153,8 @@ pub(super) fn build() -> (World, Camera) {
             if j % 2 == 0 { peach } else { teal },
         )
     }
+    // Soap bubbles. They are solid spheres with the refractive index of water (1.33), not thin films, so
+    // they show an upside-down view of the room.
     for j in 0..14 {
         let k = j as f64;
         ball(

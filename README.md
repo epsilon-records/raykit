@@ -6,6 +6,8 @@
 
 A native Rust renderer built from a Python implementation of Jamis Buck’s *The Ray Tracer Challenge*. The camera follows the nave past paired bronze spheres toward a refracting crystal. The arches, layered dial and orbiting beads are procedural. The floor reflects the scene through recursive rays.
 
+See the [release notes](CHANGELOG.md) for what changed.
+
 ## Local interfaces
 
 From a checkout with stable Rust and Python 3.11+, install both packages into your local environment. Keep the Cargo bin directory on PATH. The Python package runs the matching trusted `ray-tracer` executable locally.
@@ -28,15 +30,30 @@ For Rust, add the checkout with `cargo add --path /path/to/raykit`. Use `ray_tra
 
 For Python, `python -m pip install .` suffices after installing the CLI. [Python example](examples/preview.py) uses `raykit.scenes()` and `raykit.render("sphere", 160, 90)`. Errors raise `raykit.RenderError`.
 
+For TypeScript, the [client in `sdk/typescript`](sdk/typescript/README.md) calls a running `raykit-api` server over HTTP.
+
 ### REST and MCP
 
-Run `raykit-api` and use a second terminal. The [OpenAPI contract](docs/openapi.json) is served at `/openapi.json`.
+Run `raykit-api` and use a second terminal. The [OpenAPI contract](docs/openapi.json) is served at `/openapi.json`. Paths start with `/v1`. The original `/scenes` and `/render` still work but are deprecated and end on 24 December 2027. See the [versioning policy](docs/api-versioning.md).
 
 ```sh
-curl -f http://127.0.0.1:8000/scenes
-curl -f http://127.0.0.1:8000/render -H 'Content-Type: application/json' \
+curl -f http://127.0.0.1:8000/v1/scenes
+curl -f http://127.0.0.1:8000/v1/render -H 'Content-Type: application/json' \
   -d '{"scene":"sphere","width":160,"height":90}' -o sphere.jpg
 ```
+
+Open <http://127.0.0.1:8000/docs> to read the reference and send requests from the browser.
+
+To require a key, set `RAYKIT_API_KEY` before starting the server and send it as `Authorization: Bearer`. A missing or wrong key returns `{"error":"unauthorized"}` (401). `/v1/version`, `/openapi.json` and `/docs` stay open. The reference page has a password field for the key and keeps it only in that tab's memory. The server sends no CORS headers, so pages on other sites cannot read its responses.
+
+```sh
+export RAYKIT_API_KEY="$(openssl rand -hex 32)"
+raykit-api &
+# Once the server has started:
+curl -H "Authorization: Bearer $RAYKIT_API_KEY" http://127.0.0.1:8000/v1/scenes
+```
+
+Run `echo "$RAYKIT_API_KEY"` in that shell to copy the key into the reference page or another client.
 
 For MCP, configure a stdio client to launch the installed executable with Cargo on its PATH. Example client configuration follows.
 
@@ -46,9 +63,11 @@ For MCP, configure a stdio client to launch the installed executable with Cargo 
 
 Call `list_scenes` with `{}` for a JSON array in text content. Call `render` with the same object as HTTP for JPEG image content. Tool errors set `isError`.
 
-Preview dimensions are integers from 1 through 512, defaulting to 160 × 90 in Python and both servers. Previews use one sample, depth four and quality 98. Only bundled scene IDs are accepted. Servers accept no file paths or extra fields. Python allows one active render per process with two renderer threads and a 30-second deadline. HTTP accepts JSON up to 4096 bytes. Request errors return `{"error":"invalid_request"}` (413, 415 or 422). Render errors use the same envelope with `busy` or `renderer_unavailable` (503) or `timeout` (504). The loopback server has no authentication. Keep it private and use trusted MCP clients.
+Preview dimensions are integers from 1 through 512, defaulting to 160 × 90 in Python and both servers. Previews use one sample, depth four and quality 98. Only bundled scene IDs are accepted. Servers accept no file paths or extra fields. Python allows one active render per process with two renderer threads and a 30-second deadline. HTTP accepts JSON up to 4096 bytes. Request errors return `{"error":"invalid_request"}` (413, 415 or 422). Render errors use the same envelope with `busy` or `renderer_unavailable` (503) or `timeout` (504). The loopback server needs no key by default. Keep it private and use trusted MCP clients.
 
 To verify a checkout, install `'.[servers,test]'` with pip and run `python tests/interfaces.py` from the repository root, then `cargo test --locked`.
+
+Run `make check` for every formatter, linter and type check that CI runs. The [Makefile](Makefile) lists the tools to install first.
 
 ## Day Studies
 
@@ -83,7 +102,7 @@ git clone https://github.com/epsilon-records/raykit.git
 cd raykit
 ~~~
 
-[Open the gallery](index.html) after cloning, or run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and visit <http://127.0.0.1:8000/>. Choose a preview below for the 3840 × 2160 original. [Scene notes and reproduction commands](docs/noir.md) · [Static site files](web/README.md)
+[Open the gallery](index.html) after cloning, or run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and visit <http://127.0.0.1:8000/>. Choose a preview below for the 3840 × 2160 original. [Scene notes and reproduction commands](docs/noir.md) · [Static site files](web/README.md) · [humans.txt](humans.txt)
 
 | Night Signals | 4K gallery |
 |---|---|

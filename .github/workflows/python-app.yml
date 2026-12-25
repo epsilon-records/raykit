@@ -6,8 +6,8 @@ name: Python application
 on:
   push:
     branches: [ master ]
+  # No branch filter, so stacked pull requests also get the gallery and behave checks.
   pull_request:
-    branches: [ master ]
 
 jobs:
   build:
@@ -33,6 +33,15 @@ jobs:
         flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
     - name: Validate gallery
       run: python web/check_site.py
+    # The runner image already has Chromium's system libraries.
+    - name: Test gallery in Chromium
+      timeout-minutes: 5
+      run: |
+        pip install playwright==1.66.1
+        playwright install --only-shell chromium
+        python web/test_gallery.py
+        python web/check_site.py --publish
+        python web/test_locale.py
     - name: Test with behave
       run: |
         behave

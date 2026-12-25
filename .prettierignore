@@ -1,0 +1,14 @@
+# Build and dependency output
+node_modules/
+dist/
+target/
+.venv/
+previews/
+tmp/
+
+# Generated or large artifacts
+docs/openapi.json
+package-lock.json
+Cargo.lock
+*.preview.jpg
+benchmarks/**/*.json

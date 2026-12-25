@@ -1,4 +1,6 @@
+//! `features/obj_file.feature`: reading vertices, normals, faces and groups from Wavefront OBJ text.
 use super::*;
+/// Asserts that the model's triangles use exactly these vertex numbers, which start at 1 as in the file.
 fn faces(m: &obj::Model, indices: &[[usize; 3]]) {
     assert_eq!(m.faces.len(), indices.len());
     for (f, ids) in m.faces.iter().zip(indices) {

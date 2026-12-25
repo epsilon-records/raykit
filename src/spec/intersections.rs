@@ -1,4 +1,7 @@
+//! `features/intersections.feature`: choosing the visible hit, offset points, refractive indices and
+//! Schlick reflectance.
 use super::*;
+/// A hit at distance `t`; its other fields do not matter to these tests.
 fn hit(t: f64) -> Hit {
     Hit {
         t,
@@ -8,6 +11,7 @@ fn hit(t: f64) -> Hit {
         barycentric: None,
     }
 }
+/// Distance of the visible hit among `ts`, or `None` if all are behind the ray.
 fn first(ts: &[f64]) -> Option<f64> {
     let mut best = None;
     for &t in ts {
@@ -15,6 +19,7 @@ fn first(ts: &[f64]) -> Option<f64> {
     }
     best.map(|h| h.t)
 }
+/// Hit point on a sphere at z = 1 and the offset used to leave its surface.
 fn offset(m: Material) -> (V, V) {
     let mut w = World::default();
     w.add(Shape::Sphere, t(0., 0., 1.), m);
@@ -22,6 +27,7 @@ fn offset(m: Material) -> (V, V) {
     let h = w.hits(r)[0];
     (r.at(h.t), h.facing(r).1)
 }
+/// Checks the indices before and after hit `i` on a ray through three overlapping glass spheres.
 fn indices(i: usize, a: f64, b: f64) {
     let mut w = World::default();
     for (m, index) in [

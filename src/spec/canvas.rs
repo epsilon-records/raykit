@@ -1,4 +1,6 @@
+//! `features/canvas.feature`. Rust has no canvas type: a frame is a vector of colours stored row by row.
 use super::*;
+/// A black frame, 10 pixels wide and 20 high, made by rendering an empty world.
 fn blank() -> Vec<V> {
     Camera {
         eye: V::ZERO,

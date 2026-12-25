@@ -1,4 +1,6 @@
+//! "Seed Vault": a glowing plant under glass in a round tunnel of storage tanks.
 use super::*;
+/// Builds the scene. The plant and everything around it share the frame `pod`.
 pub(super) fn build() -> (World, Camera) {
     let mut w = setup(v(0.033, 0.014, 0.078), v(0.004, 0.003, 0.022), 0.031);
     w.lights = vec![
@@ -12,6 +14,7 @@ pub(super) fn build() -> (World, Camera) {
     let obs = dark();
     wet(&mut w, 0.42);
     let pod = t(v(-0.53, 2.52, 0.));
+    // Seven octagonal tunnel sections, each turned a little further than the one before.
     for j in 0..7 {
         let m = t(v(0., 2.55, 2.4 + j as f64 * 3.1)) * rz(j as f64 * 0.093);
         for k in 0..8 {
@@ -28,6 +31,7 @@ pub(super) fn build() -> (World, Camera) {
             box_at(&mut w, edge, v(4.26, 0., 1.5), v(0.15, 1.79, 1.65), obs)
         }
     }
+    // Stacks of three tanks along both walls.
     for side in [-1., 1.] {
         for j in 0..7 {
             let x = side * 3.43;
@@ -69,6 +73,7 @@ pub(super) fn build() -> (World, Camera) {
             }
         }
     }
+    // The pedestal, as stacked discs: (height, thickness, radius, material).
     for (y, h, r, m) in [
         (0., 0.23, 1.62, obs),
         (0.23, 0.05, 1.5, violet),
@@ -97,6 +102,7 @@ pub(super) fn build() -> (World, Camera) {
     ] {
         ring(&mut w, pod * t(V::Z * 0.52), r, width, mat, 64)
     }
+    // Six curved stems that carry the seed.
     for i in 0..6 {
         let m = pod * ry(i as f64 * TAU / 6.);
         let point = |u: f64| v(0.21 * (u * PI).sin(), -1.7 + u * 1.29, 0.12);
@@ -112,13 +118,16 @@ pub(super) fn build() -> (World, Camera) {
             )
         }
     }
+    // Leaves. 2.39996 radians is the golden angle, which spreads them evenly as in many plants.
     for k in 0..21 {
         let m = pod * ry(k as f64 * 2.39996) * rz(0.4 + (k % 7) as f64 * 0.28);
         let length = 1.42 - 0.27 * hash(k as f64);
+        // Midrib of the leaf for `i` from 0 to 1, bending away from the stem.
         let p = |i: f64| v(0.3 * i * i, 0.485 + i * length * 0.77, 0.);
         for j in 0..6 {
             let a = j as f64 / 6.;
             let b = a + 1. / 6.;
+            // Half-width of the leaf: nearly zero at both ends and largest in the middle.
             let width = |x: f64| V::Z * (0.026 + 0.236 * (PI * x).sin());
             for side in [-1., 1.] {
                 let q = |x: f64| p(x) + side * width(x) - V::X * 0.084;
@@ -148,8 +157,10 @@ pub(super) fn build() -> (World, Camera) {
         }
         ball(&mut w, m, p(1.), V::splat(0.051), lime)
     }
+    // The seed: a glass sphere with a glowing core.
     ball(&mut w, pod, V::ZERO, V::splat(0.48), glass(1.53));
     ball(&mut w, pod, V::ZERO, V::splat(0.121), lime);
+    // Floating spores.
     for i in 1..96 {
         let j = i as f64;
         let p = v(

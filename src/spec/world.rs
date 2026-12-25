@@ -1,18 +1,24 @@
+//! `features/world.feature`: shading, shadows, reflection and refraction in complete scenes.
 use super::*;
+/// Colour of the outer sphere's nearest point in the default world.
 fn center() -> V {
     v(0.38066, 0.47583, 0.2855)
 }
+/// Whether the point `p` is in shadow in the default world.
 fn shadow(p: V) -> bool {
     let w = default_world();
     let d = w.lights[0].0 - p;
     w.shadow(ray(p, d.normalize()), d.length())
 }
+/// Ray that meets the floor of [`floor`] at 45 degrees.
 fn slanted() -> Ray {
     ray(-3. * V::Z, v(0., -K, K))
 }
+/// Light added by reflection and refraction: the full colour minus the colour at recursion depth 0.
 fn secondary(w: &World, r: Ray, depth: u32) -> V {
     w.trace(r, depth) - w.trace(r, 0)
 }
+/// Default world with a floor at y = -1. A transparent floor also gets a red ball below it.
 fn floor(mirror: f64, transparency: f64) -> World {
     let mut w = default_world();
     w.add(

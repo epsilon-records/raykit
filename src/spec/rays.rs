@@ -1,3 +1,7 @@
+//! `features/rays.feature`: positions along a ray, and transforming rays.
+//!
+//! Transforming a ray does not normalise its direction. Distances therefore mean the same in object space
+//! as in world space.
 use super::*;
 
 #[test]

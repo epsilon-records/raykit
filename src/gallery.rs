@@ -1,4 +1,21 @@
+//! The scenes of the original Python scripts in `render/`, rebuilt so that both renderers can be compared.
+//!
+//! `tests/gallery.rs` checks eight of them against pixels captured from Python, with a tolerance of
+//! 1e-8. To reach that, each transform is written as the final matrix that the Python code produced, in
+//! the column-major order of `M::from_cols_array`: three columns for the axes, then the translation. Tiny
+//! values such as 6.1e-17 are the rounding errors of those Python rotations and are kept on purpose.
+//!
+//! Do not tidy these scenes. Oddities of the scripts, including the spelling "shawdows", are part of the
+//! names and pictures that other files refer to.
 use super::*;
+/// Builds the scene `name` with its camera.
+///
+/// All scenes share one white light above and behind the viewer's left shoulder. The names "clock" and
+/// "projectile" return an empty world, because [`plot`] draws those two pictures.
+///
+/// # Errors
+///
+/// Returns "unknown scene" for any other name.
 pub fn gallery(name: &str) -> Result<(World, Camera), String> {
     let mut w = World::default();
     w.lights.push((v(-10., 10., -10.), V::ONE));
@@ -8,6 +25,8 @@ pub fn gallery(name: &str) -> Result<(World, Camera), String> {
         fov: std::f64::consts::FRAC_PI_3,
     };
     match name {
+        // Three spheres on a striped floor. The definition was recovered from `render_patterns.py` as it was
+        // in commit d11ffd9; today that script draws the "patterns" scene.
         "stripes" => {
             w.add(
                 Shape::Plane,
@@ -65,6 +84,8 @@ pub fn gallery(name: &str) -> Result<(World, Camera), String> {
                 },
             );
         }
+        // A cone, a cube and a mirror ball in a corner. The cone is infinite and open, so both of its halves
+        // are visible.
         "cones" => {
             c.fov = std::f64::consts::FRAC_PI_2;
             w.add(
@@ -193,6 +214,7 @@ pub fn gallery(name: &str) -> Result<(World, Camera), String> {
                 },
             );
         }
+        // A tall box, a small cube and a sphere in the same corner.
         "cubes" => {
             c.fov = std::f64::consts::FRAC_PI_2;
             w.add(
@@ -318,6 +340,8 @@ pub fn gallery(name: &str) -> Result<(World, Camera), String> {
                 },
             );
         }
+        // The hexagon of the book, flattened from nested groups. The Python loop makes five of the six sides,
+        // so one side is open here as well.
         "groups" => {
             c.fov = std::f64::consts::FRAC_PI_2;
             w.add(
@@ -582,6 +606,7 @@ pub fn gallery(name: &str) -> Result<(World, Camera), String> {
                 },
             );
         }
+        // Checker, ring and gradient patterns on spheres.
         "patterns" => {
             w.add(
                 Shape::Plane,
@@ -703,6 +728,7 @@ pub fn gallery(name: &str) -> Result<(World, Camera), String> {
                 },
             );
         }
+        // Three plain spheres on a plane.
         "planes" => {
             w.add(
                 Shape::Plane,
@@ -754,6 +780,7 @@ pub fn gallery(name: &str) -> Result<(World, Camera), String> {
                 },
             );
         }
+        // The three patterned spheres with partly reflective materials.
         "reflections" => {
             c.fov = std::f64::consts::FRAC_PI_2;
             w.add(
@@ -879,6 +906,7 @@ pub fn gallery(name: &str) -> Result<(World, Camera), String> {
                 },
             );
         }
+        // As above, with one slightly transparent sphere.
         "refractions" => {
             c.fov = std::f64::consts::FRAC_PI_2;
             w.add(
@@ -1003,6 +1031,7 @@ pub fn gallery(name: &str) -> Result<(World, Camera), String> {
                 },
             );
         }
+        // The first full scene of the book: floor and walls are very flat spheres.
         "scene" => {
             w.add(
                 Shape::Sphere,
@@ -1209,6 +1238,8 @@ pub fn gallery(name: &str) -> Result<(World, Camera), String> {
                 },
             );
         }
+        // The scripts cast rays from (0, 0, -5) at a wall 7 units wide and 15 units away from the eye. A
+        // camera with this field of view covers the same area. "circle" shows only whether the ray hit.
         "sphere" | "circle" => {
             c.eye = -5. * V::Z;
             c.target = V::ZERO;
@@ -1234,6 +1265,10 @@ pub fn gallery(name: &str) -> Result<(World, Camera), String> {
     }
     Ok((w, c))
 }
+/// Draws the "clock" or "projectile" picture as red points on black, without tracing rays.
+///
+/// Any name other than "clock" gives the projectile. Points outside the image are dropped. Positions
+/// are fractions of the image, so the picture scales to any size.
 pub fn plot(name: &str, width: usize, height: usize) -> Vec<V> {
     let mut pixels = vec![V::ZERO; width * height];
     let mut put = |x: f64, y: f64| {
@@ -1244,9 +1279,13 @@ pub fn plot(name: &str, width: usize, height: usize) -> Vec<V> {
     if name == "clock" {
         for i in 0..12 {
             let (s, c) = (i as f64 * std::f64::consts::FRAC_PI_6).sin_cos();
+            // Twelve hour marks. 0.375 of the width is the 225-pixel radius on the original 600-pixel canvas.
             put(0.5 + 0.375 * s, 0.5 - 0.375 * c)
         }
     } else {
+        // The projectile of the book's first chapters, on its original 900 by 550 canvas: start speed
+        // 11.25 pixels per step, gravity 0.1 down and wind 0.01 against the flight. 300 steps are more than
+        // the flight needs.
         let mut p = V::Y;
         let mut velocity = v(1., 1.8, 0.).normalize() * 11.25;
         for _ in 0..300 {

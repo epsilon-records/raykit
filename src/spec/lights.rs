@@ -1,3 +1,4 @@
+//! `features/lights.feature`: a point light is a pair of position and intensity.
 use super::*;
 
 #[test]

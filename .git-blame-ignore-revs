@@ -1,0 +1,7 @@
+# Revisions that only apply automated formatting, so `git blame` can skip them.
+#
+# Enable locally with:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# Apply the whole formatting baseline (rustfmt, ruff format, Prettier).
+0257259b2e3574d12e45974a2426e24e16190fea

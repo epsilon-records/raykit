@@ -1,3 +1,6 @@
+//! `features/cubes.feature`: hits, misses and face normals of the cube from -1 to 1.
+//!
+//! The last two normal cases are corners, where all three axes tie and X wins.
 use super::*;
 
 #[test]

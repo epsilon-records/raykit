@@ -1,3 +1,17 @@
 [build]
   command = "python3 web/check_site.py --publish"
   publish = "dist"
+
+# Audits the built site before publishing and fails the deploy below 100 in any category.
+# The same plugin is enabled in the Netlify UI. This entry takes precedence, so it runs once.
+[[plugins]]
+  package = "@netlify/plugin-lighthouse"
+
+  [plugins.inputs]
+    fail_deploy_on_score_thresholds = "true"
+
+  [plugins.inputs.thresholds]
+    performance = 1.0
+    accessibility = 1.0
+    best-practices = 1.0
+    seo = 1.0

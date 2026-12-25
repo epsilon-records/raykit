@@ -1,11 +1,15 @@
 //! Build a contact sheet from the untouched UHD gallery. Optional second
 //! argument writes half- and quarter-size JPEG previews for the web.
+//!
+//! Usage: `contact SHEET [PREVIEW_DIRECTORY [folio]]`. With `folio` as the third argument it reads the Day
+//! Studies instead of Night Signals. Run it from the repository root.
 use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
 use ray_tracer::{folio::TITLES as DAY, noir::TITLES};
 use std::{env, fs, path::Path};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
+/// Writes a quality-91 JPEG and reads it back to check it.
 fn save(path: &Path, w: u16, h: u16, pixels: &[u8]) -> Result<()> {
     let mut encoder = Encoder::new_file(path, 91)?;
     encoder.set_sampling_factor(SamplingFactor::F_1_1);
@@ -19,6 +23,7 @@ fn main() -> Result<()> {
     if let Some(dir) = &previews {
         fs::create_dir_all(dir)?
     }
+    // Two columns and five rows of quarter-size pictures, with a dark gap around each.
     const W: usize = 960;
     const H: usize = 540;
     const GAP: usize = 12;
@@ -36,6 +41,7 @@ fn main() -> Result<()> {
         let data = fs::read(&path)?;
         ray_tracer::validate_jpeg(&data, 3840, 2160)?;
         let mut decoder = jpeg_decoder::Decoder::new(data.as_slice());
+        // The decoder can shrink while decoding, which is exact for this factor of four.
         let size = decoder.scale(W as u16, H as u16)?;
         assert_eq!(size, (960, 540));
         let rgb = decoder.decode()?;

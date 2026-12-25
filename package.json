@@ -1,0 +1,27 @@
+{
+  "name": "raykit-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Formatting, linting and type checks for the RayKit website.",
+  "type": "module",
+  "workspaces": [
+    "sdk/typescript"
+  ],
+  "scripts": {
+    "format": "prettier --write \"**/*.{html,css,js,json,ts}\"",
+    "format:check": "prettier --check \"**/*.{html,css,js,json,ts}\"",
+    "lint:js": "eslint .",
+    "lint:css": "stylelint \"**/*.css\"",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "eslint": "9.39.1",
+    "globals": "16.5.0",
+    "prettier": "3.3.3",
+    "stylelint": "16.26.1",
+    "stylelint-config-standard": "39.0.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.48.1"
+  }
+}

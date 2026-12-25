@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#101012" />
+    <title>API reference · RayKit</title>
+    <link rel="stylesheet" href="/docs/style.css" />
+    <script type="module" src="/docs/docs.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>RayKit API</h1>
+      <p>Version <span id="version">…</span> · <a href="/openapi.json">OpenAPI contract</a></p>
+    </header>
+    <main>
+      <section aria-labelledby="authorize-title">
+        <h2 id="authorize-title">Authorize</h2>
+        <p>Needed only if this server was started with <code>RAYKIT_API_KEY</code>. Use a test key, not one that protects anything else.</p>
+        <form id="authorize" autocomplete="off">
+          <label for="key">API key</label>
+          <input id="key" type="password" autocomplete="off" spellcheck="false" required />
+          <button>Use key</button>
+          <button id="clear" type="button" disabled>Clear key</button>
+        </form>
+        <p id="key-status" role="status">No key set.</p>
+        <p>The key stays in this tab's memory. It goes only to this server, in the <code>Authorization</code> header, and is gone when you reload.</p>
+      </section>
+      <div id="operations"></div>
+    </main>
+  </body>
+</html>

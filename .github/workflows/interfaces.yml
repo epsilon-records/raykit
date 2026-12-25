@@ -1,7 +1,14 @@
 name: Interfaces
-on: [push, pull_request]
+# Pull requests cover branches, so a branch push does not run everything twice.
+on:
+  push:
+    branches: [master]
+  pull_request:
 permissions:
   contents: read
+concurrency:
+  group: interfaces-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   contracts:
     runs-on: ubuntu-latest
@@ -15,3 +22,23 @@ jobs:
       - run: cargo test --locked --doc
       - run: python -m pip install '.[servers,test]'
       - run: python tests/interfaces.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      # Node runs the TypeScript sources directly, so this needs no npm install.
+      - name: Test the TypeScript SDK against the server
+        env:
+          RAYKIT_API_KEY: test-key
+        run: |
+          raykit-api &
+          curl -sf --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/v1/version
+          npm run test:live --prefix sdk/typescript
+          kill %1
+          wait %1 || true
+      # The runner image already has Chromium's system libraries.
+      - name: Test the API reference in Chromium
+        timeout-minutes: 5
+        run: |
+          python -m pip install playwright==1.66.1
+          playwright install --only-shell chromium
+          python tests/api_docs.py

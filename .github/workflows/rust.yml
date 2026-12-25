@@ -1,7 +1,14 @@
 name: Rust
-on: [push, pull_request]
+# Pull requests cover branches, so a branch push does not run everything twice.
+on:
+  push:
+    branches: [master]
+  pull_request:
 permissions:
   contents: read
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
     strategy:

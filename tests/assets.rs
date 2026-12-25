@@ -1,5 +1,7 @@
+//! Checks that the published pictures exist, have the right size and are linked from the pages.
 use ray_tracer::validate_jpeg;
 
+/// The full-size and documentation copies of each classic picture are identical.
 #[test]
 fn gallery_pairs() {
     let readme = include_str!("../README.md");
@@ -15,6 +17,7 @@ validate_jpeg(&prod,width,height).unwrap();
 }
 }
 
+/// Every picture of both series has a card in `index.html`, a README link and two previews.
 #[test]
 fn offline_gallery_links() {
     let html = include_str!("../index.html");

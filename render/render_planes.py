@@ -1,3 +1,8 @@
+"""Render three spheres on an infinite plane.
+
+Run from the repository root. Writes `images/planes.ppm`.
+"""
+
 import os.path
 import sys
 
@@ -40,6 +45,7 @@ if __name__ == "__main__":
     # right_wall.material = floor.material
     # w.objects.append(right_wall)
 
+    # The large sphere, then a smaller object on each side of it.
     middle = sphere()
     middle.transform = translation(-0.5, 1, 0.5)
     middle.material = material()
@@ -64,6 +70,7 @@ if __name__ == "__main__":
     left.material.specular = 0.3
     w.objects.append(left)
 
+    # Width, height and field of view in radians. The eye is above the floor, 5 units back.
     cam = camera(400, 200, pi / 3)
     cam.transform = view_transform(point(0, 1.5, -5), point(0, 1, 0), vector(0, 1, 0))
 

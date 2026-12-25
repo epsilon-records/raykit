@@ -1,237 +1,389 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Night Signals & Day Studies — RayKit</title>
-<meta name="theme-color" content="#101012">
-<link rel="manifest" href="manifest.json">
-<link rel="preload" href="web/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" as="image" imagesrcset="docs/images/noir/last-exit.jpg 960w, docs/images/noir/last-exit-hd.jpg 1920w" imagesizes="(max-width:760px) 91vw, min(44vw, 780px)" fetchpriority="high">
-<link rel="stylesheet" href="web/style.css">
-<script defer src="web/gallery.js"></script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Night Signals & Day Studies — RayKit</title>
+    <meta name="theme-color" content="#101012" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="preload" href="web/fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" type="image/avif" imagesrcset="docs/images/noir/last-exit.avif 960w, docs/images/noir/last-exit-hd.avif 1920w" imagesizes="(max-width:760px) 91vw, min(44vw, 780px)" fetchpriority="high" />
+    <link rel="stylesheet" href="web/style.css" />
+    <script defer src="web/gallery.js"></script>
+    <script defer src="web/locale.js"></script>
 
-<link rel="icon" href="favicon.ico" type="image/x-icon" />
-<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
-<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
-<link rel="canonical" href="https://raykit.co/">
-<meta name="description" content="Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally.">
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="RayKit" />
-<meta property="og:title" content="Night Signals & Day Studies — RayKit" />
-<meta property="og:description" content="Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally." />
-<meta property="og:url" content="https://raykit.co/" />
-<meta property="og:image" content="https://raykit.co/docs/images/noir/last-exit-hd.jpg" />
-<meta property="og:image:width" content="1920" />
-<meta property="og:image:height" content="1080" />
-<meta property="og:image:alt" content="A red coupe waits at the last fuel stop under a striped sunset." />
-<meta name="twitter:card" content="summary_large_image" />
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "url": "https://raykit.co/",
-      "name": "RayKit",
-      "mainEntity": {
-        "@type": "ImageGallery",
-        "name": "Night Signals \u0026 Day Studies",
-        "url": "https://raykit.co/#gallery",
-        "image": "https://raykit.co/docs/images/noir/last-exit-hd.jpg"
-      },
-      "publisher": {
-        "@id": "https://raykit.co/#epsilon"
-      },
-      "about": {
-        "@id": "https://raykit.co/#engine"
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
+    <link rel="canonical" href="https://raykit.co/" />
+    <link rel="alternate" hreflang="en" href="https://raykit.co/" />
+    <link rel="alternate" hreflang="nl" href="https://raykit.co/nl/" />
+    <link rel="alternate" hreflang="de" href="https://raykit.co/de/" />
+    <link rel="alternate" hreflang="x-default" href="https://raykit.co/" />
+    <link rel="author" href="/humans.txt" type="text/plain" />
+    <meta name="description" content="Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RayKit" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="nl_NL" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:title" content="Night Signals & Day Studies — RayKit" />
+    <meta property="og:description" content="Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally." />
+    <meta property="og:url" content="https://raykit.co/" />
+    <meta property="og:image" content="https://raykit.co/docs/images/noir/last-exit-hd.jpg" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+    <meta property="og:image:alt" content="A red coupe waits at the last fuel stop under a striped sunset." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "url": "https://raykit.co/",
+            "inLanguage": "en",
+            "name": "RayKit",
+            "mainEntity": {
+              "@type": "ImageGallery",
+              "name": "Night Signals \u0026 Day Studies",
+              "url": "https://raykit.co/#gallery",
+              "inLanguage": "en",
+              "image": "https://raykit.co/docs/images/noir/last-exit-hd.jpg"
+            },
+            "publisher": {
+              "@id": "https://raykit.co/#epsilon"
+            },
+            "about": {
+              "@id": "https://raykit.co/#engine"
+            }
+          },
+          {
+            "@id": "https://raykit.co/#epsilon",
+            "@type": "Organization",
+            "name": "Epsilon",
+            "url": "https://github.com/epsilon-records"
+          },
+          {
+            "@id": "https://raykit.co/#engine",
+            "@type": "SoftwareApplication",
+            "name": "RayKit",
+            "applicationCategory": "MultimediaApplication",
+            "url": "https://raykit.co/#engine",
+            "publisher": {
+              "@id": "https://raykit.co/#epsilon"
+            },
+            "license": "https://raykit.co/LICENSE"
+          }
+        ]
       }
-    },
-    {
-      "@id": "https://raykit.co/#epsilon",
-      "@type": "Organization",
-      "name": "Epsilon",
-      "url": "https://github.com/epsilon-records"
-    },
-    {
-      "@id": "https://raykit.co/#engine",
-      "@type": "SoftwareApplication",
-      "name": "RayKit",
-      "applicationCategory": "MultimediaApplication",
-      "url": "https://raykit.co/#engine",
-      "publisher": {
-        "@id": "https://raykit.co/#epsilon"
-      },
-      "license": "https://raykit.co/LICENSE"
-    }
-  ]
-}
-</script>
-<meta name="twitter:title" content="Night Signals & Day Studies — RayKit" />
-<meta name="twitter:description" content="Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally." />
-<meta name="twitter:image" content="https://raykit.co/docs/images/noir/last-exit-hd.jpg" />
-<meta name="twitter:image:alt" content="A red coupe waits at the last fuel stop under a striped sunset." />
-</head>
-<body>
-<a class="skip" href="#main">Skip to main content</a>
-<header>
-<a class="brand" href="#gallery"><svg width="36" height="32" viewBox="0 0 36 32" fill="#ff613b" aria-hidden="true"><path d="M8 2h28l-5 7H3zm-4 11h23l-5 7H0zm0 11h26l-5 7H0z"/></svg><strong>RayKit <small>by Epsilon</small></strong></a>
-<nav><a href="#gallery">Gallery</a><a href="#engine">Engine</a><a href="#start">Quickstart</a></nav>
-<a href="https://github.com/epsilon-records/raykit">GitHub ↗</a>
-</header>
-<main id="main" tabindex="-1">
-<div id="gallery">
-<h1>Render gallery<span>.</span></h1>
-<div class="links"><a href="#night-signals">Night Signals ↓</a><a href="#day-studies">Day Studies ↓</a></div>
-<section id="night-signals">
-<small>Series 01 / 10 renders</small>
-<h2>Night Signals</h2>
-<div class="works">
-<a href="images/noir/last-exit.jpg">
-<img width="960" height="540" fetchpriority="high" src="docs/images/noir/last-exit.jpg" srcset="docs/images/noir/last-exit.jpg 960w, docs/images/noir/last-exit-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A red coupe waits at the last fuel stop under a striped sunset.">
-<h3>Last Exit</h3><b>4K ↗</b>
-</a>
-<a href="images/noir/ghost-frequency.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/noir/ghost-frequency.jpg" srcset="docs/images/noir/ghost-frequency.jpg 960w, docs/images/noir/ghost-frequency-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Twin reels turn above a glowing waveform and a bank of faders.">
-<h3>Ghost Frequency</h3><b>4K ↗</b>
-</a>
-<a href="images/noir/floodline.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/noir/floodline.jpg" srcset="docs/images/noir/floodline.jpg 960w, docs/images/noir/floodline-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Train headlights cut across the water below the numbered gates.">
-<h3>Floodline</h3><b>4K ↗</b>
-</a>
-<a href="images/noir/seed-vault.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/noir/seed-vault.jpg" srcset="docs/images/noir/seed-vault.jpg 960w, docs/images/noir/seed-vault-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Violet tendrils cradle a green seed behind a glass lens.">
-<h3>Seed Vault</h3><b>4K ↗</b>
-</a>
-<a href="images/noir/aphelion.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/noir/aphelion.jpg" srcset="docs/images/noir/aphelion.jpg 960w, docs/images/noir/aphelion-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Blue thrusters light the pad beneath a ringed planet.">
-<h3>Aphelion</h3><b>4K ↗</b>
-</a>
-<a href="images/noir/spin-cycle.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/noir/spin-cycle.jpg" srcset="docs/images/noir/spin-cycle.jpg 960w, docs/images/noir/spin-cycle-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="An abandoned cart catches the blue glow of the washer doors.">
-<h3>Spin Cycle</h3><b>4K ↗</b>
-</a>
-<a href="images/noir/night-shift.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/noir/night-shift.jpg" srcset="docs/images/noir/night-shift.jpg 960w, docs/images/noir/night-shift-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Paper lanterns light the empty stools at a late-night noodle counter.">
-<h3>Night Shift</h3><b>4K ↗</b>
-</a>
-<a href="images/noir/iris-assembly.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/noir/iris-assembly.jpg" srcset="docs/images/noir/iris-assembly.jpg 960w, docs/images/noir/iris-assembly-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Two robotic arms reach toward the pupil of an enormous camera.">
-<h3>Iris Assembly</h3><b>4K ↗</b>
-</a>
-<a href="images/noir/mirage-club.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/noir/mirage-club.jpg" srcset="docs/images/noir/mirage-club.jpg 960w, docs/images/noir/mirage-club-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Striped floats drift through a neon reflection in the hotel pool.">
-<h3>Mirage Club</h3><b>4K ↗</b>
-</a>
-<a href="images/noir/polar-relay.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/noir/polar-relay.jpg" srcset="docs/images/noir/polar-relay.jpg 960w, docs/images/noir/polar-relay-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Red dishes scan the aurora beyond a cabin on the ice.">
-<h3>Polar Relay</h3><b>4K ↗</b>
-</a>
-</div>
-</section>
-<section id="day-studies">
-<small>Series 02 / 10 renders</small>
-<h2>Day Studies</h2>
-<div class="works">
-<a href="images/folio/blue-divide.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/folio/blue-divide.jpg" srcset="docs/images/folio/blue-divide.jpg 960w, docs/images/folio/blue-divide-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Mist settles between ridges at sunrise.">
-<h3>Blue Divide</h3><b>4K ↗</b>
-</a>
-<a href="images/folio/meridian.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/folio/meridian.jpg" srcset="docs/images/folio/meridian.jpg 960w, docs/images/folio/meridian-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Slatted light crosses a gallery staircase.">
-<h3>Meridian</h3><b>4K ↗</b>
-</a>
-<a href="images/folio/rosso.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/folio/rosso.jpg" srcset="docs/images/folio/rosso.jpg 960w, docs/images/folio/rosso-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A crimson concept coupe on a polished floor.">
-<h3>Rosso</h3><b>4K ↗</b>
-</a>
-<a href="images/folio/pressure.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/folio/pressure.jpg" srcset="docs/images/folio/pressure.jpg 960w, docs/images/folio/pressure-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Copper pipes cross a corridor of steel tanks.">
-<h3>Pressure</h3><b>4K ↗</b>
-</a>
-<a href="images/folio/outer-mark.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/folio/outer-mark.jpg" srcset="docs/images/folio/outer-mark.jpg 960w, docs/images/folio/outer-mark-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A white beacon stands on an offshore rock.">
-<h3>Outer Mark</h3><b>4K ↗</b>
-</a>
-<a href="images/folio/fern-house.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/folio/fern-house.jpg" srcset="docs/images/folio/fern-house.jpg 960w, docs/images/folio/fern-house-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Greenery fills a pitched garden enclosure.">
-<h3>Fern House</h3><b>4K ↗</b>
-</a>
-<a href="images/folio/westward.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/folio/westward.jpg" srcset="docs/images/folio/westward.jpg 960w, docs/images/folio/westward-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A tower canyon opens into haze.">
-<h3>Westward</h3><b>4K ↗</b>
-</a>
-<a href="images/folio/bitter-orange.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/folio/bitter-orange.jpg" srcset="docs/images/folio/bitter-orange.jpg 960w, docs/images/folio/bitter-orange-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Three citrus fruits rest on wood.">
-<h3>Bitter Orange</h3><b>4K ↗</b>
-</a>
-<a href="images/folio/coil.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/folio/coil.jpg" srcset="docs/images/folio/coil.jpg 960w, docs/images/folio/coil-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A bronze spiral rises from the plaza.">
-<h3>Coil</h3><b>4K ↗</b>
-</a>
-<a href="images/folio/trade-winds.jpg">
-<img width="960" height="540" loading="lazy" src="docs/images/folio/trade-winds.jpg" srcset="docs/images/folio/trade-winds.jpg 960w, docs/images/folio/trade-winds-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Turbines recede into sea mist.">
-<h3>Trade Winds</h3><b>4K ↗</b>
-</a>
-</div>
-</section>
-</div>
-<section id="engine"><small>Under the hood</small><h2>RayKit</h2>
-<p>A CPU ray tracer written in Rust. Each scene starts with geometry, from the teeth on a dial to the sweep of a radio dish.</p>
-<p>RayKit was inspired by <cite>The Ray Tracer Challenge</cite> by Jamis Buck.</p>
-<div class="facts"><article><h3>Light</h3>Day Studies samples the sky and reflected sunlight in nine scenes. Blue Divide uses layered ridges and mist.</article>
-<article><h3>Geometry</h3>A bounding volume hierarchy skips distant geometry while worker threads render the frame in parallel.</article>
-<article><h3>Output</h3>Both series use native JPEG encoding at quality 98. Meridian uses nine camera samples per pixel and the other studies use four.</article></div></section>
-<section id="bonus" aria-labelledby="bonus-title">
-<h2 id="bonus-title"><small>Native Rust studies</small></h2>
-<h3><a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus#soft-shadows">Soft shadows ↗</a></h3>
-<div class="studies">
-<a href="docs/bonus/compact.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/compact.jpg" alt="Small source with hard-edged shadows">A compact light casts sharp shadows</a>
-<a href="docs/bonus/grid.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/grid.jpg" alt="Wide regular grid with visible bands">Nine regular samples leave shadow bands</a>
-<a href="docs/bonus/soft.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/soft.jpg" alt="Wide jittered light with smooth shadows">49 jittered samples soften the edges</a>
-</div>
-<h3><a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus#bounding-boxes-and-hierarchies">Bounding boxes and hierarchies ↗</a></h3>
-<div class="studies">
-<a href="docs/bonus/lattice.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/lattice.jpg" alt="One thousand spheres in ten layers">A lattice of 1,000 spheres</a>
-<a href="docs/bonus/tea.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/tea.jpg" alt="Two original teapot meshes on a tabletop">Two teapots built from subdivided meshes</a>
-</div>
-<h3><a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus#texture-mapping">Texture mapping ↗</a></h3>
-<div class="studies">
-<a href="docs/bonus/projections.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/projections.jpg" alt="Spherical and cylindrical checks, planar floor and cube corner markers">Checker projections and cube alignment</a>
-<a href="docs/bonus/sky.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/sky.jpg" alt="Image sphere and mirrored carved cube against a six-image sky">Image textures and a six-face skybox</a>
-</div>
-</section>
-<section id="benchmarks" aria-labelledby="bench-title">
-<small>CPU benchmarks</small><h2 id="bench-title">One frame, start to finish</h2>
-<p>We ran Nate Houk’s 2021 Python code alongside RayKit and two open-source renderers. Each traced the same two scenes at 96 × 96 with hard shadows and one sample per pixel.</p>
-<table>
-<caption>Median milliseconds from launch to file · 5 runs after warmup</caption>
-<thead><tr><th scope="col">Renderer</th><th scope="col">One sphere</th><th scope="col">Three spheres</th></tr></thead>
-<tbody>
-<tr><th scope="row">Python 2021</th><td>1,447.57</td><td>3,881.10</td></tr>
-<tr><th scope="row">Python corrected</th><td>1,263.07</td><td>4,312.71</td></tr>
-<tr><th scope="row">RayKit · 1 thread</th><td>11.73</td><td>21.62</td></tr>
-<tr><th scope="row">RayKit · 4 threads</th><td>13.90</td><td>23.25</td></tr>
-<tr><th scope="row">Tachyon · 1 thread</th><td>4.67</td><td>7.30</td></tr>
-<tr><th scope="row">POV-Ray · 1 thread</th><td>771.31</td><td>715.42</td></tr>
-</tbody></table>
-<p>Every silhouette matched. RGB values differed by at most one level out of 255. Startup, file formats and contention on the shared four-vCPU Intel host affect these small renders. Gallery renders at 4K will scale differently.</p>
-<a href="https://github.com/epsilon-records/raykit/tree/master/benchmarks">Frames, timings and methods ↗</a>
-<h3>Larger frames, meshes and secondary rays</h3>
-<p>At 1,440 × 1,440, median launch-to-file times were 1,007 ms for RayKit on one thread, 569 ms on four, 422 ms for Tachyon and 4,099 ms for POV-Ray. On a separate 4,608-triangle mesh at 96 × 96, a BVH reduced RayKit’s one-thread time from 3,743 to 64 ms and four-thread time from 973 to 35 ms with identical pixels.</p>
-<p>Both Python versions matched RayKit exactly on the smaller mirror, glass and triangle scenes. All silhouettes agreed. POV-Ray glass differed by up to 42 channel levels and the large external renders by up to 144. Tachyon skipped refraction. Three timed runs followed one warmup per case. CPU pressure reached 87% on the large scene, so treat these as shared-host measurements.</p>
-<a href="https://github.com/epsilon-records/raykit/tree/master/benchmarks/extended">Second suite frames, trials and methods ↗</a>
-</section>
-<section id="start"><small>Quickstart</small><h2>Render Last Exit</h2>
-<p>Install stable Rust and clone the <a href="https://github.com/epsilon-records/raykit">repository</a>. Run these commands for a 960 × 540 preview.</p>
-<pre><code>git clone https://github.com/epsilon-records/raykit.git
+    </script>
+    <meta name="twitter:title" content="Night Signals & Day Studies — RayKit" />
+    <meta name="twitter:description" content="Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally." />
+    <meta name="twitter:image" content="https://raykit.co/docs/images/noir/last-exit-hd.jpg" />
+    <meta name="twitter:image:alt" content="A red coupe waits at the last fuel stop under a striped sunset." />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+    <header>
+      <a class="brand" href="#gallery"
+        ><svg width="36" height="32" viewBox="0 0 36 32" fill="#ff613b" aria-hidden="true"><path d="M8 2h28l-5 7H3zm-4 11h23l-5 7H0zm0 11h26l-5 7H0z" /></svg><strong>RayKit <small>by Epsilon</small></strong></a
+      >
+      <nav><a href="#gallery">Gallery</a><a href="#engine">Engine</a><a href="#start">Quickstart</a></nav>
+      <a href="https://github.com/epsilon-records/raykit">GitHub ↗</a>
+    </header>
+    <main id="main" tabindex="-1">
+      <div id="gallery">
+        <h1>Render gallery<span>.</span></h1>
+        <div class="links"><a href="#night-signals">Night Signals ↓</a><a href="#day-studies">Day Studies ↓</a></div>
+        <section id="night-signals">
+          <small>Series 01 / 10 renders</small>
+          <h2>Night Signals</h2>
+          <div class="works">
+            <a href="images/noir/last-exit.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/noir/last-exit.avif 960w, docs/images/noir/last-exit-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" fetchpriority="high" src="docs/images/noir/last-exit.jpg" srcset="docs/images/noir/last-exit.jpg 960w, docs/images/noir/last-exit-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A red coupe waits at the last fuel stop under a striped sunset." />
+              </picture>
+              <h3>Last Exit</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/noir/ghost-frequency.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/noir/ghost-frequency.avif 960w, docs/images/noir/ghost-frequency-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/noir/ghost-frequency.jpg" srcset="docs/images/noir/ghost-frequency.jpg 960w, docs/images/noir/ghost-frequency-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Twin reels turn above a glowing waveform and a bank of faders." />
+              </picture>
+              <h3>Ghost Frequency</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/noir/floodline.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/noir/floodline.avif 960w, docs/images/noir/floodline-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/noir/floodline.jpg" srcset="docs/images/noir/floodline.jpg 960w, docs/images/noir/floodline-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Train headlights cut across the water below the numbered gates." />
+              </picture>
+              <h3>Floodline</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/noir/seed-vault.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/noir/seed-vault.avif 960w, docs/images/noir/seed-vault-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/noir/seed-vault.jpg" srcset="docs/images/noir/seed-vault.jpg 960w, docs/images/noir/seed-vault-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Violet tendrils cradle a green seed behind a glass lens." />
+              </picture>
+              <h3>Seed Vault</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/noir/aphelion.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/noir/aphelion.avif 960w, docs/images/noir/aphelion-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/noir/aphelion.jpg" srcset="docs/images/noir/aphelion.jpg 960w, docs/images/noir/aphelion-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Blue thrusters light the pad beneath a ringed planet." />
+              </picture>
+              <h3>Aphelion</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/noir/spin-cycle.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/noir/spin-cycle.avif 960w, docs/images/noir/spin-cycle-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/noir/spin-cycle.jpg" srcset="docs/images/noir/spin-cycle.jpg 960w, docs/images/noir/spin-cycle-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="An abandoned cart catches the blue glow of the washer doors." />
+              </picture>
+              <h3>Spin Cycle</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/noir/night-shift.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/noir/night-shift.avif 960w, docs/images/noir/night-shift-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/noir/night-shift.jpg" srcset="docs/images/noir/night-shift.jpg 960w, docs/images/noir/night-shift-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Paper lanterns light the empty stools at a late-night noodle counter." />
+              </picture>
+              <h3>Night Shift</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/noir/iris-assembly.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/noir/iris-assembly.avif 960w, docs/images/noir/iris-assembly-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/noir/iris-assembly.jpg" srcset="docs/images/noir/iris-assembly.jpg 960w, docs/images/noir/iris-assembly-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Two robotic arms reach toward the pupil of an enormous camera." />
+              </picture>
+              <h3>Iris Assembly</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/noir/mirage-club.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/noir/mirage-club.avif 960w, docs/images/noir/mirage-club-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/noir/mirage-club.jpg" srcset="docs/images/noir/mirage-club.jpg 960w, docs/images/noir/mirage-club-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Striped floats drift through a neon reflection in the hotel pool." />
+              </picture>
+              <h3>Mirage Club</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/noir/polar-relay.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/noir/polar-relay.avif 960w, docs/images/noir/polar-relay-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/noir/polar-relay.jpg" srcset="docs/images/noir/polar-relay.jpg 960w, docs/images/noir/polar-relay-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Red dishes scan the aurora beyond a cabin on the ice." />
+              </picture>
+              <h3>Polar Relay</h3>
+              <b>4K ↗</b>
+            </a>
+          </div>
+        </section>
+        <section id="day-studies">
+          <small>Series 02 / 10 renders</small>
+          <h2>Day Studies</h2>
+          <div class="works">
+            <a href="images/folio/blue-divide.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/folio/blue-divide.avif 960w, docs/images/folio/blue-divide-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/folio/blue-divide.jpg" srcset="docs/images/folio/blue-divide.jpg 960w, docs/images/folio/blue-divide-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Mist settles between ridges at sunrise." />
+              </picture>
+              <h3>Blue Divide</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/folio/meridian.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/folio/meridian.avif 960w, docs/images/folio/meridian-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/folio/meridian.jpg" srcset="docs/images/folio/meridian.jpg 960w, docs/images/folio/meridian-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Slatted light crosses a gallery staircase." />
+              </picture>
+              <h3>Meridian</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/folio/rosso.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/folio/rosso.avif 960w, docs/images/folio/rosso-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/folio/rosso.jpg" srcset="docs/images/folio/rosso.jpg 960w, docs/images/folio/rosso-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A crimson concept coupe on a polished floor." />
+              </picture>
+              <h3>Rosso</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/folio/pressure.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/folio/pressure.avif 960w, docs/images/folio/pressure-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/folio/pressure.jpg" srcset="docs/images/folio/pressure.jpg 960w, docs/images/folio/pressure-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Copper pipes cross a corridor of steel tanks." />
+              </picture>
+              <h3>Pressure</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/folio/outer-mark.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/folio/outer-mark.avif 960w, docs/images/folio/outer-mark-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/folio/outer-mark.jpg" srcset="docs/images/folio/outer-mark.jpg 960w, docs/images/folio/outer-mark-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A white beacon stands on an offshore rock." />
+              </picture>
+              <h3>Outer Mark</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/folio/fern-house.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/folio/fern-house.avif 960w, docs/images/folio/fern-house-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/folio/fern-house.jpg" srcset="docs/images/folio/fern-house.jpg 960w, docs/images/folio/fern-house-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Greenery fills a pitched garden enclosure." />
+              </picture>
+              <h3>Fern House</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/folio/westward.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/folio/westward.avif 960w, docs/images/folio/westward-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/folio/westward.jpg" srcset="docs/images/folio/westward.jpg 960w, docs/images/folio/westward-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A tower canyon opens into haze." />
+              </picture>
+              <h3>Westward</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/folio/bitter-orange.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/folio/bitter-orange.avif 960w, docs/images/folio/bitter-orange-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/folio/bitter-orange.jpg" srcset="docs/images/folio/bitter-orange.jpg 960w, docs/images/folio/bitter-orange-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Three citrus fruits rest on wood." />
+              </picture>
+              <h3>Bitter Orange</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/folio/coil.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/folio/coil.avif 960w, docs/images/folio/coil-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/folio/coil.jpg" srcset="docs/images/folio/coil.jpg 960w, docs/images/folio/coil-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A bronze spiral rises from the plaza." />
+              </picture>
+              <h3>Coil</h3>
+              <b>4K ↗</b>
+            </a>
+            <a href="images/folio/trade-winds.jpg">
+              <picture>
+                <source type="image/avif" srcset="docs/images/folio/trade-winds.avif 960w, docs/images/folio/trade-winds-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" loading="lazy" src="docs/images/folio/trade-winds.jpg" srcset="docs/images/folio/trade-winds.jpg 960w, docs/images/folio/trade-winds-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="Turbines recede into sea mist." />
+              </picture>
+              <h3>Trade Winds</h3>
+              <b>4K ↗</b>
+            </a>
+          </div>
+        </section>
+      </div>
+      <section id="engine">
+        <small>Under the hood</small>
+        <h2>RayKit</h2>
+        <p>A CPU ray tracer written in Rust. Each scene starts with geometry, from the teeth on a dial to the sweep of a radio dish.</p>
+        <p>RayKit was inspired by <cite>The Ray Tracer Challenge</cite> by Jamis Buck.</p>
+        <div class="facts">
+          <article>
+            <h3>Light</h3>
+            Day Studies samples the sky and reflected sunlight in nine scenes. Blue Divide uses layered ridges and mist.
+          </article>
+          <article>
+            <h3>Geometry</h3>
+            A bounding volume hierarchy skips distant geometry while worker threads render the frame in parallel.
+          </article>
+          <article>
+            <h3>Output</h3>
+            Both series use native JPEG encoding at quality 98. Meridian uses nine camera samples per pixel and the other studies use four.
+          </article>
+        </div>
+      </section>
+      <section id="bonus" aria-labelledby="bonus-title">
+        <h2 id="bonus-title"><small>Native Rust studies</small></h2>
+        <h3><a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus#soft-shadows">Soft shadows ↗</a></h3>
+        <div class="studies">
+          <a href="docs/bonus/compact.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/compact.jpg" alt="Small source with hard-edged shadows" />A compact light casts sharp shadows</a>
+          <a href="docs/bonus/grid.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/grid.jpg" alt="Wide regular grid with visible bands" />Nine regular samples leave shadow bands</a>
+          <a href="docs/bonus/soft.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/soft.jpg" alt="Wide jittered light with smooth shadows" />49 jittered samples soften the edges</a>
+        </div>
+        <h3><a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus#bounding-boxes-and-hierarchies">Bounding boxes and hierarchies ↗</a></h3>
+        <div class="studies">
+          <a href="docs/bonus/lattice.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/lattice.jpg" alt="One thousand spheres in ten layers" />A lattice of 1,000 spheres</a>
+          <a href="docs/bonus/tea.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/tea.jpg" alt="Two original teapot meshes on a tabletop" />Two teapots built from subdivided meshes</a>
+        </div>
+        <h3><a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus#texture-mapping">Texture mapping ↗</a></h3>
+        <div class="studies">
+          <a href="docs/bonus/projections.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/projections.jpg" alt="Spherical and cylindrical checks, planar floor and cube corner markers" />Checker projections and cube alignment</a>
+          <a href="docs/bonus/sky.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/sky.jpg" alt="Image sphere and mirrored carved cube against a six-image sky" />Image textures and a six-face skybox</a>
+        </div>
+      </section>
+      <section id="benchmarks" aria-labelledby="bench-title">
+        <small>CPU benchmarks</small>
+        <h2 id="bench-title">One frame, start to finish</h2>
+        <p>We ran Nate Houk’s 2021 Python code alongside RayKit and two open-source renderers. Each traced the same two scenes at 96 × 96 with hard shadows and one sample per pixel.</p>
+        <table>
+          <caption>
+            Median milliseconds from launch to file · 5 runs after warmup
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Renderer</th>
+              <th scope="col">One sphere</th>
+              <th scope="col">Three spheres</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Python 2021</th>
+              <td>1,447.57</td>
+              <td>3,881.10</td>
+            </tr>
+            <tr>
+              <th scope="row">Python corrected</th>
+              <td>1,263.07</td>
+              <td>4,312.71</td>
+            </tr>
+            <tr>
+              <th scope="row">RayKit · 1 thread</th>
+              <td>11.73</td>
+              <td>21.62</td>
+            </tr>
+            <tr>
+              <th scope="row">RayKit · 4 threads</th>
+              <td>13.90</td>
+              <td>23.25</td>
+            </tr>
+            <tr>
+              <th scope="row">Tachyon · 1 thread</th>
+              <td>4.67</td>
+              <td>7.30</td>
+            </tr>
+            <tr>
+              <th scope="row">POV-Ray · 1 thread</th>
+              <td>771.31</td>
+              <td>715.42</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Every silhouette matched. RGB values differed by at most one level out of 255. Startup, file formats and contention on the shared four-vCPU Intel host affect these small renders. Gallery renders at 4K will scale differently.</p>
+        <a href="https://github.com/epsilon-records/raykit/tree/master/benchmarks">Frames, timings and methods ↗</a>
+        <h3>Larger frames, meshes and secondary rays</h3>
+        <p>At 1,440 × 1,440, median launch-to-file times were 1,007 ms for RayKit on one thread, 569 ms on four, 422 ms for Tachyon and 4,099 ms for POV-Ray. On a separate 4,608-triangle mesh at 96 × 96, a BVH reduced RayKit’s one-thread time from 3,743 to 64 ms and four-thread time from 973 to 35 ms with identical pixels.</p>
+        <p>Both Python versions matched RayKit exactly on the smaller mirror, glass and triangle scenes. All silhouettes agreed. POV-Ray glass differed by up to 42 channel levels and the large external renders by up to 144. Tachyon skipped refraction. Three timed runs followed one warmup per case. CPU pressure reached 87% on the large scene, so treat these as shared-host measurements.</p>
+        <a href="https://github.com/epsilon-records/raykit/tree/master/benchmarks/extended">Second suite frames, trials and methods ↗</a>
+      </section>
+      <section id="start">
+        <small>Quickstart</small>
+        <h2>Render Last Exit</h2>
+        <p>Install stable Rust and clone the <a href="https://github.com/epsilon-records/raykit">repository</a>. Run these commands for a 960 × 540 preview.</p>
+        <pre><code>git clone https://github.com/epsilon-records/raykit.git
 cd raykit
 cargo run --locked --release -- render last-exit --width 960 --height 540 --samples 4 --depth 4 --gamma --tone --quality 98 --output last-exit.preview.jpg</code></pre>
-</section>
-</main>
-<footer>© 2020 Nate Houk &nbsp; · &nbsp; Source-available under the <a href="LICENSE">MIT + NO CLAUDE License (MITNC-1.0)</a> &nbsp; · &nbsp; <a href="web/fonts/OFL.txt">Barlow font license</a><br><a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a></footer>
-<dialog aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close viewer" autofocus>×</button></div>
-<div id="pan" tabindex="0" aria-label="Image viewport"><img id="full" alt=""></div>
-<div class="bar"><button aria-label="Previous image" data-step="-1">←</button><button aria-label="Next image" data-step="1">→</button><button id="zoom">100%</button><a id="download" download>Save JPEG ↓</a></div>
-<p aria-live="polite" id="description"></p></dialog>
-</body></html>
+      </section>
+    </main>
+    <footer>
+      © 2020 Nate Houk &nbsp; · &nbsp; Source-available under the <a href="LICENSE">MIT + NO CLAUDE License (MITNC-1.0)</a> &nbsp; · &nbsp; <a href="web/fonts/OFL.txt">Barlow font license</a> &nbsp; · &nbsp; <a href="/releases/">Release notes</a><br /><a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a>
+      <div class="languages" role="navigation" aria-label="Language"><a href="/" hreflang="en" lang="en" aria-current="page">English</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/de/" hreflang="de" lang="de">Deutsch</a></div>
+    </footer>
+    <dialog aria-labelledby="title">
+      <div class="bar">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Close viewer" autofocus>×</button>
+      </div>
+      <div id="pan" tabindex="0" aria-label="Image viewport"><img id="full" alt="" /></div>
+      <div class="bar"><button aria-label="Previous image" data-step="-1">←</button><button aria-label="Next image" data-step="1">→</button><button id="zoom" data-fit="Fit">100%</button><a id="download" href="images/noir/last-exit.jpg" download>Save JPEG ↓</a></div>
+      <p aria-live="polite" id="description"></p>
+    </dialog>
+  </body>
+</html>

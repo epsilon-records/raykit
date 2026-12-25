@@ -1,3 +1,8 @@
+"""Render a mirror sphere, a double cone and a cube in a striped room.
+
+Run from the repository root. Writes `images/cones.ppm`.
+"""
+
 import os.path
 import sys
 
@@ -38,6 +43,8 @@ if __name__ == "__main__":
     floor.material.reflective = 0.1
     w.objects.append(floor)
 
+    # The transforms apply from right to left: size, stand upright, turn by 45 degrees and
+    # move back, so that the two walls meet in a corner at z = 5.
     left_wall = plane()
     left_wall.transform = (
         translation(0, 0, 5)
@@ -60,6 +67,7 @@ if __name__ == "__main__":
     right_wall.material.pattern = stripe_pattern(black, white)
     w.objects.append(right_wall)
 
+    # The large sphere, then a smaller object on each side of it.
     middle = sphere()
     middle.transform = translation(-0.5, 1, 0.5)
     middle.material = material()
@@ -95,6 +103,7 @@ if __name__ == "__main__":
     left.material.pattern = gradient_pattern(color(0.7, 0.5, 0.7), color(0, 0.8, 0.2))
     w.objects.append(left)
 
+    # Width, height and field of view in radians. The eye is above the floor, 5 units back.
     cam = camera(1600, 800, pi / 2)
     cam.transform = view_transform(point(0, 1.5, -5), point(0, 1, 0), vector(0, 1, 0))
 

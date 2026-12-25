@@ -1,4 +1,7 @@
+//! "Iris Assembly": two robot arms finishing a porcelain head with a single large eye.
 use super::*;
+/// Builds the scene. Parts of the head share the tilted frame `head`, and the eye has its own frame
+/// on the front of it. The arms are placed in world coordinates.
 pub(super) fn build() -> (World, Camera) {
     let mut w = setup(v(0.018, 0.034, 0.052), v(0.008, 0.015, 0.029), 0.008);
     w.lights = vec![
@@ -38,6 +41,7 @@ pub(super) fn build() -> (World, Camera) {
         )
     }
     let eye = head * t(v(0., -0.08, -1.36));
+    // Concentric rings around the eye, as (radius, half-thickness, depth, material).
     for (r, width, z, mat) in [
         (0.666, 0.079, 0.04, steel),
         (0.592, 0.024, -0.017, ice),
@@ -47,6 +51,7 @@ pub(super) fn build() -> (World, Camera) {
         ring(&mut w, eye * t(V::Z * z), r, width, mat, 48)
     }
     rod(&mut w, eye, V::Z * 0.026, -V::Z * 0.142, 0.539, ink);
+    // Radial marks; every fourth one is lit.
     for i in 0..28 {
         box_at(
             &mut w,
@@ -56,8 +61,11 @@ pub(super) fn build() -> (World, Camera) {
             if i % 4 == 0 { ice } else { steel },
         )
     }
+    // The lens is real glass around a glowing pupil.
     ball(&mut w, eye, -V::Z * 0.151, V::splat(0.361), glass(1.51));
     ball(&mut w, eye, -V::Z * 0.151, V::splat(0.109), hot);
+    // Ear discs, an antenna, one robot arm and the pipes behind, mirrored for the other side. A few
+    // `side` terms are unequal on purpose so that the two halves are not exact copies.
     for side in [-1., 1.] {
         for (x, h, r, mat) in [
             (1.11, 0.26, 0.69, ink),
@@ -92,6 +100,7 @@ pub(super) fn build() -> (World, Camera) {
             V::splat(0.077),
             hot,
         );
+        // Joints of the arm from the floor to the tool. Each pair of joints becomes one segment.
         let arm = [
             v(side * 4.8, 0., -0.62),
             v(side * 3.93, 2.42 + side * 0.31, -0.42),
@@ -135,6 +144,7 @@ pub(super) fn build() -> (World, Camera) {
             );
         }
     }
+    // The neck and pedestal, as stacked discs: (height, radius, material).
     for (h, r, mat) in [
         (0., 1.16, gold),
         (0.17, 0.95, steel),
@@ -147,6 +157,7 @@ pub(super) fn build() -> (World, Camera) {
         rod(&mut w, I, V::Y * h, V::Y * (h + 0.35), r, mat)
     }
     box_at(&mut w, I, v(0., 2.8, 4.), v(12., 5., 0.13), ink);
+    // Light strips on the back wall.
     for j in -5..=5 {
         box_at(
             &mut w,
@@ -157,6 +168,7 @@ pub(super) fn build() -> (World, Camera) {
         )
     }
     for side in [-1., 1.] {
+        // Status panels with a progress bar in which 13 of 17 cells are lit.
         let panel = t(v(side * 2.92, 0.83, -1.53)) * ry(side * 0.28);
         box_at(&mut w, panel, V::ZERO, v(0.87, 0.41, 0.13), ink);
         sign(
