@@ -1,0 +1,79 @@
+{
+  "origin": {
+    "version": 1,
+    "sessionId": "df099474-56e8-4855-a75f-382ee5aaa898",
+    "model": "claude-opus-5-6",
+    "agent": "claude-code",
+    "promptCount": 1,
+    "promptHash": "sha256:6fdafa18ff0b4935977c6662e597c7455a44123b00e74a7fe4e4f36924b11e3a",
+    "promptTextWithheld": true,
+    "filesRead": [
+      "/home/agent/.local/state/agent/godot-raytracer/concept-office-fire-640x360.jpg",
+      "/home/agent/.local/state/agent/epsilon-2000/shots/04-firefighter.png"
+    ],
+    "prompts": [
+      {
+        "index": 0,
+        "agent": "claude-code",
+        "model": "claude-opus-5-6"
+      }
+    ],
+    "tokensUsed": 44454,
+    "costUsd": 10.6333,
+    "durationMs": 2890361,
+    "linesAdded": 184,
+    "linesRemoved": 21,
+    "originUrl": "https://getorigin.io/sessions/df099474-56e8-4855-a75f-382ee5aaa898",
+    "timestamp": "2026-12-27T08:33:28.902Z"
+  },
+  "attribution_record": {
+    "schema_version": "1.0",
+    "revision": {
+      "vcs": "git",
+      "id": "4fb5220fe52129949339069e818588bf024b39e1",
+      "diff_stats": {
+        "lines_added": 184,
+        "lines_removed": 21
+      }
+    },
+    "attribution_level": "commit",
+    "recorded_at": "2026-12-27T08:33:28.902Z",
+    "producer": {
+      "name": "origin-cli",
+      "version": "0.20261226.1911"
+    },
+    "contributions": [
+      {
+        "evidence": "session_capture",
+        "agent": {
+          "id": "claude-code"
+        },
+        "session": {
+          "id": "df099474-56e8-4855-a75f-382ee5aaa898",
+          "reference_uri": "https://getorigin.io/sessions/df099474-56e8-4855-a75f-382ee5aaa898",
+          "iterations": [
+            {
+              "index": 8,
+              "prompt_hash": "sha256:6fdafa18ff0b4935977c6662e597c7455a44123b00e74a7fe4e4f36924b11e3a",
+              "reference_uri": "https://getorigin.io/sessions/df099474-56e8-4855-a75f-382ee5aaa898?prompt=8"
+            }
+          ],
+          "prompt_count": 9,
+          "usage": {
+            "tokens": {
+              "input": 54,
+              "output": 44400,
+              "cache_read": 7116644,
+              "cache_write": 596470
+            },
+            "cost": {
+              "amount": "10.6333",
+              "currency": "USD",
+              "basis": "estimated"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
