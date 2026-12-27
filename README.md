@@ -1,5 +1,7 @@
 # RayKit by Epsilon
 
+[![Netlify Status](https://api.netlify.com/api/v1/badges/7b83f33c-cf37-4eed-a744-fa5b99f213ab/deploy-status)](https://app.netlify.com/projects/raykit/deploys) [![Rust](https://github.com/epsilon-records/raykit/actions/workflows/rust.yml/badge.svg?branch=master)](https://github.com/epsilon-records/raykit/actions/workflows/rust.yml) [![License: MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-blue)](LICENSE)
+
 ![Epsilon — The Cathedral of Light, with a crystal suspended between gilded arches](docs/images/epsilon.jpg)
 
 **Epsilon — The Cathedral of Light** · [Full 3840 × 2160 JPEG](images/epsilon.jpg) · [Scene source](render/render_epsilon.rs)
