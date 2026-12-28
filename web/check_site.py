@@ -10,6 +10,7 @@ from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 
+import built_links
 import i18n
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -272,4 +273,5 @@ if __name__ == "__main__":
         if os.environ.get("CONTEXT") != "production":
             with (output / "_headers").open("a") as headers:
                 headers.write("/*\n  X-Robots-Tag: noindex\n")
+        built_links.check(output)
     print(f"Verified {len(assets)} gallery files")
