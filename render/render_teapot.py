@@ -1,6 +1,13 @@
+"""Render the bundled teapot mesh on a reflective floor.
+
+Usage: `render_teapot.py [WIDTH HEIGHT]`, 320 by 160 by default. Works from any folder and
+writes `images/teapot.ppm` in the repository.
+"""
+
 import os.path
 import sys
 
+# First in the list, so that this repository's `parser` and `tuple` modules are the ones found.
 sys.path.insert(
     0, os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir))
 )
@@ -26,6 +33,7 @@ if __name__ == "__main__":
 
     # The model is Z-up and about 40 units wide: stand it up and scale it down.
     teapot.transform = rotation_x(-pi / 2) * scaling(0.1, 0.1, 0.1)
+    # Hits name a triangle, so the material belongs on the triangles, not on the group.
     for tri in teapot.children:
         tri.material.color = color(0.08, 0.58, 0.62)
         tri.material.diffuse = 0.7

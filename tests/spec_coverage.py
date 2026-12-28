@@ -1,4 +1,8 @@
-"""Cross-check every expanded Behave scenario against Cargo's test inventory."""
+"""Cross-check every expanded Behave scenario against Cargo's test inventory.
+
+Run from the repository root. `--refresh` rewrites `docs/coverage.md` first. That file stores
+line numbers and a hash of each feature file, so any edit to a feature needs a refresh.
+"""
 
 import hashlib
 import re
@@ -9,6 +13,7 @@ from behave.parser import parse_file
 
 
 def cases(path):
+    """Yield each scenario with the name its Rust test must have."""
     for case in parse_file(str(path)).walk_scenarios():
         name = re.sub("[^a-z0-9]+", "_", case.name.lower()).strip("_")
         yield case, f"line_{case.line}_{name}"

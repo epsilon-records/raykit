@@ -1,3 +1,5 @@
+"""Behave steps for the camera: pixel size, rays through pixels and a rendered image."""
+
 from math import pi, sqrt
 
 from behave import given, then, when

@@ -1,4 +1,9 @@
-"""Run from repo root with a private empty working directory as argument."""
+"""Time the Python, Rust, Tachyon and POV-Ray renderers on the same scenes.
+
+Run from repo root with a private empty working directory as argument. `--extended` selects
+the second suite. Writes the frames and `results.json` to that directory. Every engine must
+reproduce its own frame exactly in each trial.
+"""
 
 import json
 import os
@@ -21,6 +26,7 @@ binary = (
     / "release/examples/benchmark"
 )
 extended = "--extended" in sys.argv
+# Python revisions from the history of this repository, before and after the corrections.
 versions = {
     "original": "293eee036148e45b533431d13c3b6e375b4ca224",
     "corrected": "cf71c45f08cf0869794739effe573284a79bad41",
@@ -38,11 +44,14 @@ for name, rev in versions.items():
 
 
 def inputs(scene):
+    # POV-Ray looks along -z with x mirrored to match this camera. 60 degrees is pi / 3.
     pov = """#version 3.7;
 global_settings { assumed_gamma 1 max_trace_level 4 ambient_light rgb 1 }
 camera { location 0 right -x up y direction -z angle 60 }
 light_source { <3,5,0> rgb 1 }
 """
+    # Half the image plane at distance 1 for 60 degrees. The shift by half a pixel makes
+    # Tachyon sample pixel centres.
     half = 1 / 3**0.5
     lo, hi = -half - half / n, half - half / n
     dat = f"""BEGIN_SCENE
@@ -88,6 +97,8 @@ LIGHT CENTER 3 5 0 RAD 0.001 COLOR 1 1 1
 results = {}
 
 
+# Write the scene for an extended case and return its path. Glass and mirror place three
+# spheres. Patch and mesh are a curved sheet of 2 * k * k triangles.
 def generate(case):
     if case == "large":
         return base / "trio.txt"
@@ -121,10 +132,12 @@ def generate(case):
     return scene
 
 
+# Total microseconds that tasks have waited for a CPU, from Linux pressure stall data.
 def pressure():
     return int(Path("/proc/pressure/cpu").read_text().splitlines()[0].split("=")[-1])
 
 
+# Frame size in pixels for each scene. All frames are square.
 cases = (
     {"mirror": 40, "glass": 40, "patch": 20, "mesh": 96, "large": 1440}
     if extended
@@ -136,6 +149,7 @@ for case, n in cases.items():
     commands = {
         k: [sys.executable, "-B", base / "python_scene.py", scene, str(n)]
         for k in versions
+        # The Python versions skip these two cases.
         if case not in ("mesh", "large")
     }
     for t in (1, 4):
@@ -155,13 +169,16 @@ for case, n in cases.items():
     commands["povray"] = (
         f"povray test.pov +W{n} +H{n} -A -D +WT1 +FP +Oout.ppm File_Gamma=1.0".split()
     )
+    # Leave Tachyon out: its input above has no transparency.
     if case == "glass":
         del commands["tachyon"]
     results[case] = {}
     for key, command in commands.items():
         data = results[case][key] = {"wall_ms": []}
+        # The last character of the key is the thread count for Rust. Other engines ignore it.
         env = dict(os.environ, PYTHONPATH=str(work / key), RAYON_NUM_THREADS=key[-1])
         out = work / "out.ppm"
+        # The first trial warms up and only supplies the reference frame.
         for trial in range(4 if extended else 6):
             out.unlink(missing_ok=True)
             if extended:
@@ -208,6 +225,7 @@ for case, n in cases.items():
         if key == next(iter(commands)):
             ref = rgb
             assert rgb.max() > 100
+        # Compare with the first engine. Different renderers may round a channel differently.
         delta = abs(rgb - ref)
         if extended:
             assert rgb.max() > 60 and rgb.std() > 5, (case, key)
@@ -222,6 +240,7 @@ for case, n in cases.items():
             max_error=int(delta.max()),
             mask_difference=int(np.sum(rgb.any(2) != ref.any(2))),
         )
+        # Report the median and the median absolute deviation, which outliers barely affect.
         for field in list(data):
             if field.endswith("_ms"):
                 samples = data[field]

@@ -1,3 +1,5 @@
+"""Unit tests for the OBJ reader. Run from the repository root."""
+
 import unittest
 from pathlib import Path
 
@@ -8,10 +10,14 @@ from ray import ray
 from shape import intersect, prepare_computations
 from tuple import normalize, point, vector
 
+# One triangle's vertices. Tests add records after them.
 BASE = "v 0 1 0\nv -1 0 0\nv 1 0 0\n"
 
 
 class Obj(unittest.TestCase):
+    """Cases that the Gherkin specification does not cover."""
+
+    # Interpolated normals from the file, through a mesh inside a scaled group.
     def test_smooth(self):
         p = parse_obj_file(
             BASE + "vn 0 1 0\nvn -1 0 0\nvn 1 0 0\nf -3//-3 -2//-2 -1//-1"
@@ -28,6 +34,7 @@ class Obj(unittest.TestCase):
             prepare_computations(h, r).normalv, normalize(vector(-0.1, 0.3, 0))
         )
 
+    # Each record alone must fail and the message must name a line.
     def test_invalid(self):
         for record in (
             "f 0 2 3",
@@ -47,6 +54,7 @@ class Obj(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "line"):
                 parse_obj_file(BASE + record)
 
+    # Groups, objects, smoothing, texture coordinates, a continued line and a comment.
     def test_metadata(self):
         p = parse_obj_file(
             BASE
@@ -59,6 +67,7 @@ class Obj(unittest.TestCase):
         self.assertFalse(hasattr(p.faces[1], "n1"))
         self.assertEqual(p.ignored, 1)
 
+    # A concave pentagon in both directions: three triangles that face the same way.
     def test_ears(self):
         for order in ("1 2 3 4 5", "5 4 3 2 1"):
             p = parse_obj_file(
@@ -67,6 +76,7 @@ class Obj(unittest.TestCase):
             self.assertEqual(len(p.faces), 3)
             self.assertEqual(len({t.normal.z for t in p.faces}), 1)
 
+    # The bundled teapot has quads that are not flat and is smooth throughout.
     def test_model(self):
         p = parse_obj_file(Path("files/teapot-low.obj").read_text(), warped_quads=True)
         self.assertEqual(len(p.faces), 4428)

@@ -1,3 +1,5 @@
+"""Behave steps for flat triangles."""
+
 from behave import given, then, when
 
 from ray import ray

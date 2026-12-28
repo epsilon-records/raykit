@@ -51,6 +51,9 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://raykit.co/"/>
   </url>
   <url>
+    <loc>https://raykit.co/releases/</loc>
+  </url>
+  <url>
     <loc>https://raykit.co/docs/</loc>
   </url>
 </urlset>

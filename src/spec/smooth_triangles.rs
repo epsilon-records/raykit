@@ -1,7 +1,10 @@
+//! `features/smooth_triangles.feature`: barycentric coordinates and interpolated normals.
 use super::*;
+/// The test triangle with a normal at each corner.
 fn smooth() -> Shape {
     Shape::Face(Triangle::new(TRI, Some(TRI)))
 }
+/// Ray that meets the triangle at u = 0.45, v = 0.25.
 fn r() -> Ray {
     ray(v(-0.2, 0.3, -2.), V::Z)
 }

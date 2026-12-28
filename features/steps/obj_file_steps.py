@@ -1,3 +1,5 @@
+"""Behave steps for the OBJ reader."""
+
 from behave import given, then, when
 
 from parser import obj_to_group, parse_obj_file
@@ -216,6 +218,7 @@ def then_u_parser_vertices_2_point_1_0_0(context):
 
 @then("parser.normals[{i:d}] = vector({x:g}, {y:g}, {z:g})")
 def check_normal(context, i, x, y, z):
+    """Compare a normal by its number in the file, which counts from 1."""
     from tuple import vector
 
     assert context.parser.normals[i] == vector(x, y, z)
@@ -223,10 +226,12 @@ def check_normal(context, i, x, y, z):
 
 @then("t1.n{i:d} = parser.normals[{j:d}]")
 def check_corner(context, i, j):
+    """Compare corner `i` of the first triangle with normal `j` of the file."""
     assert getattr(context.t1, f"n{i}") == context.parser.normals[j]
 
 
 @then("t2 = t1")
 def check_faces(context):
+    """Compare all corners: texture numbers in a face must not change the result."""
     for attr in ("p1", "p2", "p3", "n1", "n2", "n3"):
         assert getattr(context.t1, attr) == getattr(context.t2, attr)

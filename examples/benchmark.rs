@@ -1,3 +1,16 @@
+//! Times one render of a scene read from a plain text file.
+//!
+//! Usage: `benchmark SCENE SIZE [tree]`. The image is `SIZE` by `SIZE` pixels with one sample per pixel
+//! and recursion depth 4. `tree` builds the acceleration structure first; that time is not reported.
+//!
+//! Every line of the scene is one object, given as numbers separated by spaces:
+//!
+//! * 6 numbers: a unit sphere, as centre and colour;
+//! * 9 numbers: the same with mirror, transparency and refractive index;
+//! * 12 numbers: a triangle, as first corner, colour, second corner and third corner.
+//!
+//! The picture is written to `out.ppm` in the current directory. Trace time and encode time in seconds go
+//! to standard error. Wrong arguments or a malformed scene cause a panic.
 use ray_tracer::{Camera, M, Material, Shape, V, World, v};
 use std::{env, fs, time::Instant};
 fn main() {
@@ -49,6 +62,7 @@ fn main() {
     let encode = Instant::now();
     let mut bytes = format!("P6\n{n} {n}\n255\n").into_bytes();
     for c in frame {
+        // The cast to `u8` clamps values above 1.0 to 255. No gamma curve is applied.
         bytes.extend(c.to_array().map(|x| (255. * x).round() as u8));
     }
     fs::write("out.ppm", bytes).unwrap();

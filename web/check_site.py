@@ -12,22 +12,26 @@ from pathlib import Path
 
 import built_links
 import i18n
+import releases
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://raykit.co/"
 
 
 class Page(HTMLParser):
+    """The start tags and JSON-LD of a page, from a path or from HTML text."""
+
     def __init__(self, path):
         super().__init__()
         self.tags = []
         self.schema = []
-        self.feed(path.read_text() if isinstance(path, Path) else path)
+        self.feed(path.read_text(encoding="utf-8") if isinstance(path, Path) else path)
         self.close()
 
     def handle_starttag(self, tag, attrs):
         self.tags.append((tag, dict(attrs)))
 
+    # Script content arrives directly after its start tag, so the last tag names its type.
     def handle_data(self, data):
         if (
             self.tags
@@ -37,16 +41,19 @@ class Page(HTMLParser):
             self.schema.extend(json.loads(data)["@graph"])
 
     def all(self, tag, **attrs):
+        """Return the attributes of every such tag that has at least these attributes."""
         return [a for t, a in self.tags if t == tag and attrs.items() <= a.items()]
 
     def one(self, tag, **attrs):
+        """Return the attributes of the only such tag. Fail if there are none or several."""
         matches = self.all(tag, **attrs)
         assert len(matches) == 1, (tag, attrs)
         return matches[0]
 
 
 def check_humans():
-    humans = (ROOT / "humans.txt").read_text()
+    """Check the credits file: required lines per section, date and content type."""
+    humans = (ROOT / "humans.txt").read_text(encoding="utf-8")
     team, site = humans.index("/* TEAM */"), humans.index("/* SITE */")
     assert team < site
     for section, required in (
@@ -75,15 +82,16 @@ def check_humans():
     updated = re.search(r"Last update: (\d{4}/\d{2}/\d{2})$", humans[site:], re.M)
     assert updated
     datetime.strptime(updated[1], "%Y/%m/%d")
-    headers = (ROOT / "_headers").read_text()
+    headers = (ROOT / "_headers").read_text(encoding="utf-8")
     assert "/humans.txt\n  Content-Type: text/plain; charset=utf-8\n" in headers
 
 
 def check_lighthouse():
+    """Check that a deploy fails unless all four Lighthouse scores are perfect."""
     # Python 3.11+. The Netlify build image may be older and skips this check.
     import tomllib
 
-    config = tomllib.loads((ROOT / "netlify.toml").read_text())
+    config = tomllib.loads((ROOT / "netlify.toml").read_text(encoding="utf-8"))
     gates = [
         p for p in config["plugins"] if p["package"] == "@netlify/plugin-lighthouse"
     ]
@@ -131,7 +139,20 @@ def check_locales(home):
     return links
 
 
+def check_releases():
+    """Check the release notes page and return the local files it needs."""
+    notes = Page(releases.page())
+    for tag in ("title", "main", "h1"):
+        notes.one(tag)
+    notes.one("meta", name="description")
+    notes.one("link", rel="canonical", href=BASE + "releases/")
+    assert notes.all("h2"), "CHANGELOG.md has no release"
+    files = {a.get("href") for t, a in notes.tags if t in ("a", "link")}
+    return {url.strip("/") for url in files if not url.startswith("https://")} - {""}
+
+
 def candidates(images):
+    """Return the files named in the `srcset` of these images, without the sizes."""
     return {
         candidate.split()[0]
         for image in images
@@ -141,11 +162,12 @@ def candidates(images):
 
 
 def check():  # noqa: PLR0912, PLR0915 - one merged gallery and docs validation pass
+    """Check the whole site and return the files to publish, relative to the root."""
     check_humans()
     home = Page(ROOT / "index.html")
     error = Page(ROOT / "404.html")
     guide = Page(ROOT / "docs" / "index.html")
-    files = {
+    files = check_releases() | {
         "index.html",
         "404.html",
         "robots.txt",
@@ -169,7 +191,7 @@ def check():  # noqa: PLR0912, PLR0915 - one merged gallery and docs validation 
                 if target.endswith("/"):
                     target += "index.html"
                 target = target.lstrip("/")
-                if target and target.split("/")[0] not in ("nl", "de"):
+                if target and target.split("/")[0] not in ("nl", "de", "releases"):
                     files.add(target)
     error.one("meta", name="robots", content="noindex")
     assert not home.all("meta", name="robots")
@@ -193,6 +215,7 @@ def check():  # noqa: PLR0912, PLR0915 - one merged gallery and docs validation 
         value = home.one("meta", property="og:" + key)["content"]
         assert value and value == home.one("meta", name="twitter:" + key)["content"]
         if key == "image":
+            # Social networks need an absolute address.
             assert value.startswith(BASE)
             files.add(value[len(BASE) :])
     images = [a for a in home.all("img") if "src" in a]
@@ -212,6 +235,7 @@ def check():  # noqa: PLR0912, PLR0915 - one merged gallery and docs validation 
     files |= candidates(sources + images)
     for img in images:
         assert img["alt"].strip() and int(img["width"]) > 0 and int(img["height"]) > 0
+        # Every image except the first must load lazily.
         assert img is hero or img["loading"] == "lazy"
     xml = ET.parse(ROOT / "sitemap.xml")
     links = check_locales(home)
@@ -220,6 +244,7 @@ def check():  # noqa: PLR0912, PLR0915 - one merged gallery and docs validation 
         BASE,
         links["nl"],
         links["de"],
+        BASE + "releases/",
         BASE + "docs/",
     ]
     for entry in entries:
@@ -239,9 +264,14 @@ def check():  # noqa: PLR0912, PLR0915 - one merged gallery and docs validation 
     assert sorted(n.text for n in xml.findall(".//{*}image/{*}loc")) == sorted(
         originals
     )
-    assert "Sitemap: " + BASE + "sitemap.xml" in (ROOT / "robots.txt").read_text()
-    for icon in json.loads((ROOT / "manifest.json").read_text())["icons"]:
+    assert "Sitemap: " + BASE + "sitemap.xml" in (ROOT / "robots.txt").read_text(
+        encoding="utf-8"
+    )
+    for icon in json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))[
+        "icons"
+    ]:
         files.add(icon["src"].lstrip("/"))
+    # Nothing outside the repository may be published, even through a link.
     for name in files:
         assert (ROOT / name).is_file() and (ROOT / name).resolve().is_relative_to(
             ROOT
@@ -267,11 +297,14 @@ if __name__ == "__main__":
         for asset in assets:
             (output / asset).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / asset, output / asset)
-        for name, page in i18n.pages().items():
+        for name, page in (
+            i18n.pages() | {"releases/index.html": releases.page()}
+        ).items():
             (output / name).parent.mkdir(exist_ok=True)
-            (output / name).write_text(page)
+            (output / name).write_text(page, encoding="utf-8")
         if os.environ.get("CONTEXT") != "production":
-            with (output / "_headers").open("a") as headers:
+            # Keep previews out of search engines.
+            with (output / "_headers").open("a", encoding="utf-8") as headers:
                 headers.write("/*\n  X-Robots-Tag: noindex\n")
         built_links.check(output)
     print(f"Verified {len(assets)} gallery files")

@@ -1,3 +1,5 @@
+"""Behave steps for intersections: the visible hit, prepared values and refraction."""
+
 from math import sqrt
 
 from behave import given, then, when
@@ -405,6 +407,7 @@ def step_impl(context):
     assert equals(context.reflectance, 0.48873)
 
 
+# The scenario that used these steps is commented out in the feature file as well.
 # @given(u's ← triangle(point(0, 1, 0), point(-1, 0, 0), point(1, 0, 0))')
 # def step_impl(context):
 #     context.s = triangle(point(0, 1, 0), point(-1, 0, 0), point(1, 0, 0))

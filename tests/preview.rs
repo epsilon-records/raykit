@@ -1,5 +1,7 @@
+//! Checks the scene list and the input limits that the web services rely on.
 use ray_tracer::preview::{render, scenes};
 
+/// Names are unique and buildable; unknown names, paths and sizes outside the limits are rejected.
 #[test]
 fn catalog_and_limits() {
     let names: std::collections::HashSet<_> = scenes().collect();

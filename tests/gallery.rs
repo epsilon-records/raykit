@@ -1,4 +1,8 @@
+//! Compares whole scenes with the Python renderer and checks the contents of the cathedral.
 use ray_tracer::gallery::gallery;
+/// Eight scenes match pixels captured from Python (`tests/reference_pixels.py`) at 16 by 8 pixels.
+///
+/// All failures are collected first, so one run shows every scene that differs. 384 is 16 * 8 * 3.
 #[test]
 fn python_scenes() {
     let mut failures = Vec::new();
@@ -34,6 +38,7 @@ fn python_scenes() {
     }
     assert!(failures.is_empty(), "{failures:?}");
 }
+/// The object counts match `docs/measurements.md`, and a small render is finite and not black.
 #[test]
 fn cathedral_inventory() {
     use ray_tracer::{Shape, epsilon};

@@ -1,3 +1,5 @@
+"""Behave steps for spheres: intersections, normals and materials."""
+
 from math import pi, sqrt
 
 from behave import given, then, when

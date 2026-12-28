@@ -1,3 +1,5 @@
+"""Behave steps for matrices: products, determinants and inverses."""
+
 from behave import given, then
 
 from matrix import (

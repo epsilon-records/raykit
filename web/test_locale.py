@@ -13,11 +13,15 @@ ACCOUNT = "https://epsilonkit.id/api/me/preferences"
 
 
 class Quiet(SimpleHTTPRequestHandler):
+    """Serves files without logging."""
+
     def log_message(self, *args):
         pass
 
 
 class Server(ThreadingHTTPServer):
+    """Serves each request in its own thread."""
+
     def handle_error(self, request, client_address):
         """Ignore connections that a redirect closes early."""
 
@@ -29,6 +33,7 @@ def visit(browser, base, language, stored=None, account=None):
         context.add_cookies([{"name": "eps_lang", "value": stored, "url": base}])
     calls = []
 
+    # Stand in for the account service. No request leaves this machine.
     def answer(route):
         request = route.request
         calls.append((request.method, request.post_data))
@@ -46,6 +51,8 @@ def visit(browser, base, language, stored=None, account=None):
 
 
 def check(browser, base):
+    """Check where each combination of path and preferences ends up."""
+    # Browser language, stored choice, account choice, opened path and expected address.
     for language, stored, account, path, result in (
         ("en-US", None, None, "/", "/"),
         ("fr-FR", None, None, "/", "/"),
@@ -67,6 +74,16 @@ def check(browser, base):
         # Visitors without a stored choice cause no cross-site request.
         assert bool(calls) == (stored in ("en", "nl", "de") and path == "/")
         page.context.close()
+
+    # Opening the English link in a new tab keeps the choice too.
+    page, _ = visit(browser, base, "nl-NL")
+    page.goto(base + "/nl/")
+    with page.context.expect_page() as opened:
+        page.locator(".languages a", has_text="English").click(button="middle")
+    opened.value.wait_for_url(base + "/")
+    opened.value.wait_for_timeout(300)
+    assert opened.value.url == base + "/", opened.value.url
+    page.context.close()
 
     # A click while the account is loading wins over the late answer.
     page, _ = visit(browser, base, "en-US", stored="nl")
@@ -101,6 +118,23 @@ def check(browser, base):
     page.context.close()
 
 
+def check_releases(browser, base):
+    """Check that every language links to the release notes on a narrow screen."""
+    for path, link in (
+        ("/", "Release notes"),
+        ("/nl/", "Releaseopmerkingen"),
+        ("/de/", "Versionshinweise"),
+    ):
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.goto(base + path)
+        page.get_by_role("link", name=link).click()
+        page.wait_for_url(base + "/releases/")
+        expect(page.locator("h1")).to_have_text("Release notes")
+        expect(page.locator("h2").first).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.close()
+
+
 if __name__ == "__main__":
     handler = partial(Quiet, directory=DIST)
     server = Server(("127.0.0.1", 0), handler)
@@ -108,5 +142,6 @@ if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         check(browser, f"http://127.0.0.1:{server.server_port}")
+        check_releases(browser, f"http://127.0.0.1:{server.server_port}")
         browser.close()
     print("Language routing passed")

@@ -1,4 +1,7 @@
 //! Pair native pixel crops from two Day Studies directories in gallery order.
+//!
+//! Each row shows one study, old on the left and new on the right, without scaling. Both directories must
+//! hold all ten pictures at 3840 by 2160 pixels.
 use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
 use std::{env, fs::File, io::BufReader, path::Path};
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -11,6 +14,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     const W: usize = 640;
     const H: usize = 320;
     let mut sheet = vec![0; W * H * 2 * 10 * 3];
+    // Left and top edge of a crop with telling detail in each picture.
     for (row, (slug, x, y)) in [
         ("blue-divide", 580, 1370),
         ("meridian", 715, 680),

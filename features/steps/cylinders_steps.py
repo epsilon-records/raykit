@@ -1,3 +1,5 @@
+"""Behave steps for cylinders: wall hits, limits, caps and normals."""
+
 from behave import given, then, when
 
 from cylinder import cylinder

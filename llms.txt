@@ -10,4 +10,5 @@
 - [Day Studies](https://raykit.co/#day-studies): Daylight gallery.
 - [Quickstart](https://raykit.co/#start): Get started with the ray tracer.
 - [Engine](https://raykit.co/#engine): RayKit
+- [Release notes](https://raykit.co/releases/): What changed in each release.
 - [RayKit source](https://github.com/epsilon-records/raykit)

@@ -1,3 +1,5 @@
+"""Behave steps for patterns and their transforms."""
+
 from behave import given, then, when
 
 from matrix import identity_matrix, scaling, translation

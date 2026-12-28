@@ -1,3 +1,5 @@
+"""Smallest use of the RayKit SDK. Needs `ray-tracer` on PATH and writes `sphere.jpg`."""
+
 from pathlib import Path
 
 import raykit

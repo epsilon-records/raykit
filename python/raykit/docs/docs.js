@@ -1,8 +1,12 @@
+// The API reference page. It builds one section with a request form for each operation in
+// /openapi.json, so the page cannot differ from the contract.
+
 // The key lives only in this variable. Do not put it in storage, URLs, examples or logs.
 let key = '';
 
 const get = (id) => document.getElementById(id);
 
+// Advice for the statuses that a reader can act on.
 const HELP = {
   401: 'This server needs a valid API key. Set one under Authorize and send again.',
   402: 'Payment is required for this request. Check the billing for this key.',
@@ -10,10 +14,12 @@ const HELP = {
   429: 'Too many requests. Wait before you send again.',
 };
 
+// Create an element. The text is set as text, never as HTML.
 function make(tag, text = '', props = {}) {
   return Object.assign(document.createElement(tag), { textContent: text }, props);
 }
 
+// Keep the key, or forget it when the value is empty, and clear the input field.
 function setKey(value) {
   key = value;
   get('key').value = '';
@@ -22,6 +28,7 @@ function setKey(value) {
   get('key-status').textContent = key ? 'Key set for this tab.' : 'No key set.';
 }
 
+// Build a request body from the defaults and examples in the contract.
 function example(schema, contract) {
   const model = contract.components.schemas[schema.$ref.split('/').pop()];
   const body = {};
@@ -31,6 +38,7 @@ function example(schema, contract) {
   return JSON.stringify(body, null, 2);
 }
 
+// Write the same request as a shell command. The key stays a variable name.
 function curl(method, path, body, secured) {
   const lines = [`curl -f ${location.origin}${path}`];
   if (secured) lines.push(`-H "Authorization: Bearer $RAYKIT_API_KEY"`);
@@ -43,6 +51,7 @@ function curl(method, path, body, secured) {
   return lines.join(' \\\n  ');
 }
 
+// Send a request and show the status, any advice, and the image or text of the response.
 async function send(method, path, body, secured, output) {
   const status = make('p', 'Sending…');
   output.replaceChildren(status);
@@ -65,6 +74,7 @@ async function send(method, path, body, secured, output) {
   if (response.headers.get('Content-Type')?.startsWith('image/')) {
     const image = make('img', '', { alt: 'Rendered preview' });
     image.src = URL.createObjectURL(await response.blob());
+    // Free the image data once the browser has decoded it.
     image.onload = () => URL.revokeObjectURL(image.src);
     output.append(image);
   } else {
@@ -72,6 +82,7 @@ async function send(method, path, body, secured, output) {
   }
 }
 
+// Build the section for one operation: description, command, form and output.
 function operation(method, path, details, contract) {
   const section = make('section');
   const title = make('h2', '', { id: details.operationId });

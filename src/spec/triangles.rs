@@ -1,4 +1,6 @@
+//! `features/triangles.feature`: edges, normal and hits of a flat triangle.
 use super::*;
+/// The test triangle without vertex normals.
 fn flat() -> Shape {
     Shape::Face(Triangle::new(TRI, None))
 }

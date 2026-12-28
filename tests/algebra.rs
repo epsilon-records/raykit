@@ -1,8 +1,12 @@
 //! Algebra and optics invariants independent of rasterization or JPEG.
+//!
+//! These tests pin down the conventions that the renderer expects from `glam`, such as column-major
+//! storage and the direction of rotations.
 use glam::{DMat2, DMat3};
 use ray_tracer::*;
 use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, FRAC_PI_4};
 
+/// Points and vectors differ in w, and vectors double as colours.
 #[test]
 fn homogeneous_vectors_and_colors() {
     let a = v(3., -2., 5.);
@@ -26,6 +30,7 @@ fn homogeneous_vectors_and_colors() {
             .abs_diff_eq(V::X, 1e-12)
     );
 }
+/// Known determinants, and an inverse that undoes its matrix.
 #[test]
 fn determinants_and_inverses() {
     assert_eq!(
@@ -46,6 +51,7 @@ fn determinants_and_inverses() {
     assert!((b * b.inverse()).abs_diff_eq(M::IDENTITY, 1e-12));
     assert_eq!(M::from_scale(v(0., 2., 3.)).determinant(), 0.);
 }
+/// Products apply from right to left, vectors ignore translation, and all six shears work.
 #[test]
 fn affine_composition() {
     let p = v(1., 0., 1.);
@@ -81,6 +87,7 @@ fn affine_composition() {
         }
     }
 }
+/// Distances are measured in world space, and a tangent ray reports two equal hits.
 #[test]
 fn transformed_ray_and_tangent() {
     let mut w = World::default();
@@ -97,6 +104,7 @@ fn transformed_ray_and_tangent() {
         assert_eq!(hits.iter().map(|h| h.t).collect::<Vec<_>>(), expected)
     }
 }
+/// Rays parallel to a plane miss it, even inside the plane, and the normal keeps its side.
 #[test]
 fn parallel_and_inside_plane() {
     let mut w = World::default();
@@ -116,6 +124,7 @@ fn parallel_and_inside_plane() {
         assert_eq!(hit.n, V::Y)
     }
 }
+/// Rays just outside each edge miss.
 #[test]
 fn triangle_edges() {
     let tri = Triangle::new([V::Y, -V::X, V::X], None);

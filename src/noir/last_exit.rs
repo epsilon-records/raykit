@@ -1,4 +1,6 @@
+//! "Last Exit": a 1980s coupe at a petrol station, with a striped sun behind a city skyline.
 use super::*;
+/// Adds the car in the frame `m`. Its length runs along Z with the tail at negative Z.
 fn coupe(w: &mut World, m: M) {
     let paint = Material {
         mirror: 0.33,
@@ -10,6 +12,8 @@ fn coupe(w: &mut World, m: M) {
         mirror: 0.58,
         ..dark()
     };
+    // Cross-sections from tail to nose, as (z, half-width, height). Neighbouring sections are joined by
+    // flat panels.
     let body = [
         (-2.28, 0.97, 0.84),
         (-1.85, 1.08, 0.94),
@@ -21,6 +25,7 @@ fn coupe(w: &mut World, m: M) {
     ];
     for pair in body.windows(2) {
         let [(z, x, y), (b, h, k)] = [pair[0], pair[1]];
+        // Where the roof line crosses height 1 the panel is a windscreen; the others are paint.
         let panel = if y != k && (y > 1.) != (k > 1.) {
             pane
         } else {
@@ -44,6 +49,7 @@ fn coupe(w: &mut World, m: M) {
             );
         }
     }
+    // Louvres on the rear window.
     for i in 1..8 {
         let u = i as f64 / 8.;
         let x = 1.1 - 0.24 * u;
@@ -63,6 +69,7 @@ fn coupe(w: &mut World, m: M) {
     );
     sign(w, m * t(v(0., 0.605, -2.382)), "1986", 0.018, black);
     box_at(w, m, v(0., 1.02, -2.12), v(1.16, 0.038, 0.12), paint);
+    // Spoiler mounts, tail lights, sill light, wheels and exhausts for one side.
     for side in [-1., 1.] {
         box_at(
             w,
@@ -135,19 +142,23 @@ fn coupe(w: &mut World, m: M) {
         );
     }
 }
+/// Adds a palm tree of height `h` with its foot at `p`. The Mirage Club scene uses it as well.
 pub(super) fn palm(w: &mut World, p: V, h: f64) {
     let q = p + v(-0.08 * h, h, 0.);
     let leaf = matte(v(0.002, 0.003, 0.012));
     rod(w, I, p, q, 0.017 * h, leaf);
+    // Twelve fronds. Steps of 2.4 radians are close to the golden angle, so they do not line up.
     for i in 0..12 {
         let a = i as f64 * 2.4;
         let b = v(a.cos(), 0., a.sin());
         let l = (0.22 + 0.18 * hash(a)) * h;
+        // Point on the frond's stem for `u` from 0 to 1: outwards along `b`, first up and then down.
         let pos = |u: f64| q + l * (b * u + V::Y * (u * (1.3 + hash(a)) - 1.73 * u * u));
         for k in 0..9 {
             let u = k as f64 / 9.;
             let x = pos(u);
             let y = pos(u + 0.11);
+            // The leaf is widest halfway along (`sin(u * PI)`), and both halves hang down by `d`.
             let f = b.cross(V::Y) * l * 0.1 * (u * PI).sin();
             let d = V::Y * l * 0.13 * (u * PI).sin();
             for sign in [-1., 1.] {
@@ -156,6 +167,7 @@ pub(super) fn palm(w: &mut World, p: V, h: f64) {
         }
     }
 }
+/// Builds the scene. This is the only one with a sun in its [`Air`].
 pub(super) fn build() -> (World, Camera) {
     let mut w = setup(v(0.83, 0.045, 0.18), v(0.009, 0.004, 0.095), 0.0007);
     w.air.as_mut().unwrap().sun = Some((v(0.365, 0.195, 1.).normalize(), 0.136));
@@ -189,6 +201,7 @@ pub(super) fn build() -> (World, Camera) {
         0.059,
         neon(v(6., 0.44, 0.28)),
     );
+    // Fuel pumps under the canopy.
     for x in [-7., -4., -1.6] {
         let base = t(v(x, 0., 3.));
         box_at(&mut w, base, v(0., 1.92, 0.), v(0.21, 1.92, 0.21), trim);
@@ -229,6 +242,7 @@ pub(super) fn build() -> (World, Camera) {
             dark(),
         );
     }
+    // Skyline with antennas and window strips, 48 units away.
     for j in 0..34 {
         let px = j as f64 * 3. - 47.;
         let top = 2. + hash(px) * 8.;
@@ -257,6 +271,7 @@ pub(super) fn build() -> (World, Camera) {
     for (x, z, h) in [(7., 4., 5.3), (8., 11., 6.), (7., 19., 8.), (-1., 15., 7.)] {
         palm(&mut w, v(x, 0., z), h)
     }
+    // Street lamps and lane marks along the road.
     for i in 0..6 {
         let p = v(4., 0., 4. + i as f64 * 5.);
         box_at(&mut w, I, p, v(0.06, 0.018, 1.3), neon(v(1., 0.23, 0.1)));

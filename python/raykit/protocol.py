@@ -14,6 +14,7 @@ from . import Preview, RenderError, scenes
 server = Server("raykit")
 
 
+# The render schema comes from Preview, so MCP and HTTP accept the same requests.
 @server.list_tools()
 async def tools():
     return [
@@ -34,6 +35,7 @@ async def tools():
     ]
 
 
+# An exception raised here reaches the client as a result marked as an error.
 @server.call_tool()
 async def call(name, arguments):
     try:
@@ -41,6 +43,7 @@ async def call(name, arguments):
             return [types.TextContent(type="text", text=json.dumps(scenes()))]
         if name == "render":
             request = Preview.model_validate(arguments)
+            # The render blocks, so run it in a thread and keep answering protocol messages.
             data = await asyncio.to_thread(request.jpeg)
             return [
                 types.ImageContent(
@@ -55,10 +58,12 @@ async def call(name, arguments):
 
 
 async def serve():
+    """Serve one client on stdin and stdout. Fails early if no renderer is installed."""
     scenes()
     async with stdio_server() as (reader, writer):
         await server.run(reader, writer, server.create_initialization_options())
 
 
 def main():
+    """Entry point of `raykit-mcp`."""
     asyncio.run(serve())

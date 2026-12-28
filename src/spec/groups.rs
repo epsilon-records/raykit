@@ -1,3 +1,4 @@
+//! `features/groups.feature`. A Rust group is flattened into the world, so its checks look at the result.
 use super::*;
 
 #[test]

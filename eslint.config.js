@@ -1,3 +1,5 @@
+// Lint rules for the static site and the TypeScript SDK.
+
 import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';

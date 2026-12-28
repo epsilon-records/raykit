@@ -1,3 +1,5 @@
+"""Behave steps for materials and Phong lighting."""
+
 from math import sqrt
 
 from behave import given, then, when

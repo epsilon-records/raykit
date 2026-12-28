@@ -1,3 +1,5 @@
+"""Behave steps for cubes: hits on each face, misses and normals."""
+
 from behave import given, then, when
 
 from cube import cube

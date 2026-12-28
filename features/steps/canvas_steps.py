@@ -1,3 +1,5 @@
+"""Behave steps for the canvas and its PPM output."""
+
 from behave import given, then, when
 
 from canvas import canvas, canvas_to_ppm, pixel_at, write_pixel

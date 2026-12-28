@@ -1,3 +1,5 @@
+"""Behave steps for rays: positions and transforms."""
+
 from behave import given, then, when
 
 from matrix import scaling, translation

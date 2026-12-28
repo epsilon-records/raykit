@@ -11,6 +11,8 @@
   Cache-Control: public, max-age=0, must-revalidate
 /de/
   Cache-Control: public, max-age=0, must-revalidate
+/releases/
+  Cache-Control: public, max-age=0, must-revalidate
 /humans.txt
   Content-Type: text/plain; charset=utf-8
 /images/*

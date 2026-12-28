@@ -1,4 +1,6 @@
+//! "Polar Relay": antenna dishes and a small station on the ice under an aurora.
 use super::*;
+/// Builds the scene. This is the only one with an aurora in its [`Air`].
 pub(super) fn build() -> (World, Camera) {
     let mut w = setup(v(0.062, 0.12, 0.199), v(0.001, 0.002, 0.034), 0.0032);
     w.air.as_mut().unwrap().aurora = true;
@@ -12,6 +14,7 @@ pub(super) fn build() -> (World, Camera) {
     let beacon = neon(v(8., 0.019, 0.005));
     let light = neon(v(2.3, 1.01, 0.26));
     wet(&mut w, 0.74);
+    // Dishes, as (x, z, scale, turn about Y in radians).
     for (x, z, h, tilt) in [
         (-4., 5., 1., -0.53),
         (6., 14., 0.67, 0.66),
@@ -36,6 +39,9 @@ pub(super) fn build() -> (World, Camera) {
             box_at(&mut w, frame, v(2.12, 1.11, 0.), v(0.05, 0.21, 0.33), light)
         }
         let dish = m * t(V::Y * 5.4) * ry(tilt) * rx(-0.92);
+        // Point on the dish: a paraboloid of depth `0.116 * r * r`, at one of 32 angles. Its focus is
+        // 1 / (4 * 0.116), about 2.16, above the bottom. The receiver below is mounted higher than that, so
+        // the dish is a model and not a working optical design.
         let p = |i: f64, r: f64| {
             let a = TAU * i / 32.;
             v(r * a.cos(), r * r * 0.116, r * a.sin())
@@ -67,6 +73,7 @@ pub(super) fn build() -> (World, Camera) {
         rod(&mut w, dish, V::Y * 3.23, V::Y * 3.91, 0.198, steel);
         ball(&mut w, dish, V::Y * 3.98, V::splat(0.121), beacon);
     }
+    // Mountains: two triangles for each peak and a smaller snow cap set slightly in front of each.
     for i in 0..25 {
         let x = i as f64 * 5. - 64.;
         let y = 5. + hash(x) * 12.;
@@ -93,6 +100,7 @@ pub(super) fn build() -> (World, Camera) {
             )
         }
     }
+    // Stars, as in the Aphelion scene but white.
     for i in 1..220 {
         let a = i as f64;
         ball(
@@ -174,6 +182,7 @@ pub(super) fn build() -> (World, Camera) {
         0.099,
         beacon,
     );
+    // Boardwalk with railings and lamps.
     for i in 0..14 {
         let x = i as f64 * 1.2 - 6.;
         box_at(&mut w, I, v(x, 0.24, 7.), v(0.608, 0.16, 1.), steel);

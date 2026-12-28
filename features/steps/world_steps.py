@@ -1,3 +1,5 @@
+"""Behave steps for the world: shading, shadows, reflection and refraction."""
+
 from math import sqrt
 
 from behave import given, then, when

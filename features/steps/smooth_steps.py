@@ -1,3 +1,8 @@
+"""Behave steps for smooth triangles: corner normals and their interpolation.
+
+`c` is the Behave context, which carries values from step to step.
+"""
+
 from behave import given, then, when
 
 from ray import ray

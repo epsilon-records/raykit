@@ -1,4 +1,7 @@
+//! "Aphelion": three rockets on a wet launch site beneath a large ringed planet.
 use super::*;
+/// Builds the scene. The planet and stars are self-lit objects far behind the site, not part of the
+/// sky function, so the wet ground reflects them.
 pub(super) fn build() -> (World, Camera) {
     let mut w = setup(v(0.22, 0.047, 0.015), v(0.002, 0.003, 0.021), 0.0014);
     w.lights = vec![
@@ -10,6 +13,7 @@ pub(super) fn build() -> (World, Camera) {
     let sienna = matte(v(0.85, 0.093, 0.017));
     let arc = neon(v(0.37, 1.3, 4.2));
     let hot = neon(v(8., 1., 0.068));
+    // The planet uses its own pattern for bands and a night side, so its base material only emits.
     let planet = t(v(-39., 39., 112.)) * rz(0.42);
     ball(
         &mut w,
@@ -21,6 +25,7 @@ pub(super) fn build() -> (World, Camera) {
             ..neon(V::ONE)
         },
     );
+    // Four rings of different brightness, tipped almost edge-on to the planet.
     for (r, width, brightness) in [
         (25., 1.4, 0.42),
         (27., 0.4, 0.71),
@@ -36,6 +41,7 @@ pub(super) fn build() -> (World, Camera) {
             80,
         )
     }
+    // Stars: tiny spheres on a distant plane, placed by hash.
     for i in 1..220 {
         let h = i as f64;
         ball(
@@ -47,6 +53,7 @@ pub(super) fn build() -> (World, Camera) {
         )
     }
     wet(&mut w, 0.31);
+    // The rockets. The middle one is taller and carries the markings; the outer two have fins.
     let core = t(v(1., 0., 4.));
     for j in -1..=1 {
         let base = core * t(V::X * (j as f64 * 1.67));
@@ -54,6 +61,7 @@ pub(super) fn build() -> (World, Camera) {
         let r = if j == 0 { 1.04 } else { 0.59 };
         rod(&mut w, base, V::Y * 1.44, V::Y * h, r, metal);
         for (y, k, mat) in [
+            // Bands around the body, as (height, thickness, material).
             (1.48, 0.46, carbon),
             (2.12, 0.15, sienna),
             (3., 0.13, carbon),
@@ -62,6 +70,7 @@ pub(super) fn build() -> (World, Camera) {
         ] {
             rod(&mut w, base, V::Y * y, V::Y * (y + k), r + 0.028, mat)
         }
+        // Vertical ribs around the engine section.
         for i in 0..14 {
             let m = base * ry(TAU * i as f64 / 14.);
             rod(&mut w, m, v(r, 1.45, 0.), v(r, 4.32, 0.), 0.03, carbon)
@@ -74,6 +83,8 @@ pub(super) fn build() -> (World, Camera) {
         };
         w.add(
             cone,
+            // The unit cone has its tip at y = 0 and widens upwards. Negative Y scale turns it over
+            // so that the tip points at the sky.
             base * t(V::Y * (h + 2.7 * r)) * sc(r, -2.7 * r, r),
             metal,
         );
@@ -143,6 +154,7 @@ pub(super) fn build() -> (World, Camera) {
             )
         }
     }
+    // Service towers, as (x, z, number of storeys). Each storey is 1.96 high with crossed braces.
     for (x, z, n) in [
         (5.9, 5., 9),
         (-5.4, 8., 6),
@@ -179,11 +191,13 @@ pub(super) fn build() -> (World, Camera) {
         rod(&mut w, tip, -V::Y * 2., V::Y * 2., 0.058, carbon);
         ball(&mut w, tip, V::Y * 2., V::splat(0.14), hot)
     }
+    // Access arms and hoses between a tower and the main rocket.
     for i in 0..6 {
         let y = 3. + i as f64 * 2.;
         box_at(&mut w, I, v(3.9, y, 5.), v(1.93, 0.13, 0.34), carbon);
         wire(&mut w, v(5., y, 4.), v(2., y, 4.), 0.48, 0.035, sienna)
     }
+    // Cables between two towers.
     for i in 0..3 {
         wire(
             &mut w,
@@ -194,6 +208,7 @@ pub(super) fn build() -> (World, Camera) {
             carbon,
         )
     }
+    // Low buildings on the horizon with lit window strips.
     for i in -12..=12 {
         let x = i as f64 * 3.1;
         let h = 1. + hash(x) * 4.;
@@ -208,6 +223,7 @@ pub(super) fn build() -> (World, Camera) {
             )
         }
     }
+    // Lights along both sides of the approach road.
     for side in [-1., 1.] {
         for j in 0..12 {
             box_at(

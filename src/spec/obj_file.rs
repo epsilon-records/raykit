@@ -1,4 +1,7 @@
+//! `features/obj_file.feature`: reading vertices, normals, faces and groups from Wavefront OBJ text.
 use super::*;
+/// Asserts that the corners of the model's triangles have the positions of these vertices, numbered
+/// from 1 as in the file. Vertices that share a position cannot be told apart.
 fn faces(m: &obj::Model, indices: &[[usize; 3]]) {
     assert_eq!(m.faces.len(), indices.len());
     for (f, ids) in m.faces.iter().zip(indices) {

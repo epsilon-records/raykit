@@ -1,13 +1,18 @@
+//! `features/transformations.feature`: translation, scaling, rotation, shearing and the view transform.
 use super::*;
+/// Point and vector of the translation cases.
 fn p() -> V {
     v(-3., 4., 5.)
 }
+/// Point and vector of the scaling cases.
 fn q() -> V {
     v(-4., 6., 8.)
 }
+/// Quarter turn about X.
 fn rx() -> M {
     M::from_rotation_x(PI / 2.)
 }
+/// Checks a shear that adds coordinate `j` to coordinate `i`. `glam` has no constructor for it.
 fn shear(i: usize, j: usize, expected: V) {
     let mut m = I;
     m.col_mut(j)[i] = 1.;

@@ -1,3 +1,15 @@
+//! `ray-tracer` command line.
+//!
+//! * `scenes` prints one scene name per line.
+//! * `preview SCENE WIDTH HEIGHT` writes a small JPEG to standard output.
+//! * `render SCENE [flags]` writes a JPEG file and prints timings.
+//! * `bench SCENE [flags]` does the same work without writing the file.
+//!
+//! Flags take their value as the next argument: `--width` (800), `--height` (400), `--samples` per
+//! pixel (1), `--depth` of recursion (4, at most 32), `--threads` (0, meaning all), `--quality` (98),
+//! `--output` (`images/SCENE.jpg`) and `--obj` for a mesh file. The switches are `--gamma`, `--tone`,
+//! `--progress` and `--brute`, which skips the BVH for comparison. Any error gives a non-zero exit
+//! status. The Python package parses the output of `scenes` and `preview`, so both print nothing else.
 use ray_tracer::*;
 use std::time::Instant;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -18,6 +30,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.next().is_some() {
                 return Err("unexpected argument".into());
             }
+            // Servers start one process per request, so a preview must not claim every core.
             rayon::ThreadPoolBuilder::new()
                 .num_threads(2)
                 .build_global()?;
@@ -62,6 +75,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             _ => return Err(format!("unknown flag {flag}").into()),
         }
     }
+    // Check before the slow part. The depth limit bounds the work, since glass can double the rays
+    // at each level.
     if width == 0
         || height == 0
         || samples == 0
@@ -96,6 +111,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let lines = std::sync::atomic::AtomicUsize::new(0);
             c.render_progress(&w, width.into(), height.into(), samples, depth, |_| {
                 if progress {
+                    // Rows finish out of order, so count them instead of using the row number.
                     let done = lines.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
                     let rows = height as usize;
                     if done.is_multiple_of((rows / 20).max(1)) || done == rows {
@@ -116,6 +132,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let now = Instant::now();
     let bytes = jpeg(&frame, width, height, quality, gamma, tone)?;
     let encode = now.elapsed();
+    // Decode before saving, so a broken file never replaces a good one.
     validate_jpeg(&bytes, width, height)?;
     if mode == "render" {
         std::fs::write(path, &bytes)?

@@ -6,6 +6,8 @@
 
 A native Rust renderer built from a Python implementation of Jamis Buck’s *The Ray Tracer Challenge*. The camera follows the nave past paired bronze spheres toward a refracting crystal. The arches, layered dial and orbiting beads are procedural. The floor reflects the scene through recursive rays.
 
+See the [release notes](CHANGELOG.md) for what changed.
+
 ## Documentation
 
 The complete reference lives at **[raykit.co/docs/](https://raykit.co/docs/)** (repository source: [`docs/index.html`](docs/index.html)): architecture, the CLI, the scene and OBJ contract, the materials and lighting model, benchmarks and hardware notes, the Rust, Python, REST and MCP APIs, examples, contributing and the licence. Deeper notes: [reference and OBJ contract](docs/reference.md) · [scenario coverage](docs/coverage.md) · [Night Signals methods](docs/noir.md) · [Day Studies lighting](docs/day-studies.md) · [bonus chapters](docs/bonus/README.md) · [measurements](docs/measurements.md).

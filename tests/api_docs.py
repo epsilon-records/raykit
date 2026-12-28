@@ -1,4 +1,7 @@
-"""Drive the API reference page in Chromium against a real server."""
+"""Drive the API reference page in Chromium against a real server.
+
+Needs Playwright, the installed `raykit-api` and a free port 8000.
+"""
 
 import os
 import socket
@@ -13,12 +16,14 @@ KEY = "test-key-for-docs"
 
 
 def refuse(code):
+    """Return a route handler that answers with an error status and a wait of 7 seconds."""
     return lambda route: route.fulfill(
         status=code, headers={"Retry-After": "7"}, json={"error": "test"}
     )
 
 
 def check(page):
+    """Use the page as a reader would and check that the key does not leak."""
     seen = []
     page.on("request", lambda request: seen.append(request))
     logs = []
@@ -87,6 +92,7 @@ def check(page):
 
 
 def main():
+    """Start a server that needs a key and check a wide and a narrow window."""
     with socket.socket() as probe:
         if probe.connect_ex(("127.0.0.1", 8000)) == 0:
             raise SystemExit("Port 8000 is in use. Stop that server first.")

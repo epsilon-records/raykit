@@ -1,3 +1,5 @@
+// Unit tests with a replaced fetch. They need no server.
+
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -5,8 +7,10 @@ import { inspect } from 'node:util';
 
 import { RayKit, RayKitError, type RayKitOptions } from '../src/index.ts';
 
+// What the replaced fetch does: answer, or fail as a broken connection would.
 type Reply = Response | Error;
 
+// Make a client that receives these replies in order, and record what it sends.
 function setup(replies: Reply[], options: RayKitOptions = {}) {
   const calls: { url: string; init: RequestInit }[] = [];
   const client = new RayKit({
@@ -22,6 +26,7 @@ function setup(replies: Reply[], options: RayKitOptions = {}) {
 }
 
 const json = (body: unknown, init?: ResponseInit) => Response.json(body, init);
+// Check the code and status of a rejection.
 const code = (expected: string, status?: number) => (error: unknown) => {
   assert.ok(error instanceof RayKitError);
   assert.equal(error.code, expected);
@@ -110,6 +115,42 @@ void test('reports a cancelled error response as aborted', async () => {
     control.abort();
   }, 20);
   await assert.rejects(waiting, code('aborted', 503));
+});
+
+void test('repeats the original request', async () => {
+  const { client, calls } = setup([
+    json({ error: 'busy' }, { status: 503 }),
+    new Response('jpeg', { headers: { 'Content-Type': 'image/jpeg' } }),
+  ]);
+  const request = { scene: 'sphere' };
+  const image = client.render(request);
+  request.scene = 'teapot';
+  await image;
+  assert.deepEqual(
+    calls.map(({ init }) => init.body),
+    ['{"scene":"sphere"}', '{"scene":"sphere"}'],
+  );
+});
+
+void test('reports a request that JSON cannot hold', async () => {
+  const { client, calls } = setup([]);
+  const request = { scene: 'sphere', extra: 1n };
+  await assert.rejects(client.render(request), code('invalid_request', undefined));
+  assert.equal(calls.length, 0);
+});
+
+void test('releases a response it rejects', async () => {
+  let cancelled = false;
+  const body = new ReadableStream({
+    cancel: () => {
+      cancelled = true;
+    },
+  });
+  await assert.rejects(
+    setup([new Response(body)]).client.render({ scene: 'sphere' }),
+    code('unexpected_response', 200),
+  );
+  assert.ok(cancelled);
 });
 
 void test('stops after maxRetries', async () => {

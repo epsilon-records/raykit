@@ -1,3 +1,5 @@
+"""Behave steps for planes."""
+
 from behave import given, then, when
 
 from plane import plane

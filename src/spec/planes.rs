@@ -1,4 +1,6 @@
+//! `features/planes.feature`: the infinite plane `y = 0`.
 use super::*;
+/// Asserts that a ray from `o` to the origin hits the plane once, at distance 1.
 fn plane_hit(o: V) {
     let xs = hits(Shape::Plane, ray(o, -o));
     assert_eq!(xs.len(), 1);

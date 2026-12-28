@@ -1,6 +1,10 @@
 //! Exercise the book's ray/primitive example tables directly.
+//!
+//! Unlike `src/spec`, which copies the numbers, this reads the tables from the feature files. A change to a
+//! table is therefore tested without editing Rust.
 use ray_tracer::*;
 
+/// Reads the numbers from text such as `point(1, 2, 3)`.
 fn tuple(field: &str) -> V {
     let values: Vec<_> = field
         .split_once('(')
@@ -12,12 +16,16 @@ fn tuple(field: &str) -> V {
         .collect();
     V::from_slice(&values)
 }
+/// Runs every table of `text` that tests `local_intersect` on `shape`.
+///
+/// `expected` is the number of rows. It guards against a parser that silently skips tables.
 fn examples(text: &str, shape: Shape, expected: usize) {
     let mut checked = 0;
     for scenario in text.split("Scenario Outline:").skip(1) {
         if !scenario.contains("local_intersect") {
             continue;
         }
+        // Lines such as "cyl.minimum ← 1" set the limits for the whole scenario.
         let mut primitive = shape;
         if let Shape::Axial {
             min, max, closed, ..
@@ -62,6 +70,7 @@ fn examples(text: &str, shape: Shape, expected: usize) {
                     d
                 },
             });
+            // The number of hits is a column in some tables and part of a step in others.
             let n = col("count").map_or_else(
                 || {
                     if scenario.contains("xs.count = 0") {
@@ -90,6 +99,7 @@ fn examples(text: &str, shape: Shape, expected: usize) {
 fn cube() {
     examples(include_str!("../features/cubes.feature"), Shape::Cube, 13)
 }
+/// Infinite open cylinder or cone.
 fn axial(cone: bool) -> Shape {
     Shape::Axial {
         cone,
@@ -106,6 +116,7 @@ fn cylinder() {
         17,
     )
 }
+/// The cone file mixes tables with a plain scenario, so its two parts are read separately.
 #[test]
 fn cone() {
     examples(

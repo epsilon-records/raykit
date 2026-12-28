@@ -1,5 +1,10 @@
+//! `features/matrices.feature`, checked against `glam`.
+//!
+//! The feature files list matrices row by row while `glam` stores columns, hence the `transpose` after
+//! each literal. `glam` has no public submatrix or cofactor, so the helpers below provide them.
 use super::*;
 use glam::{DMat2, DMat3};
+/// The 3 by 3 matrix without one row and one column.
 fn sub3(m: DMat3, row: usize, col: usize) -> DMat2 {
     let mut b = DMat2::ZERO;
     for i in 0..2 {
@@ -9,6 +14,7 @@ fn sub3(m: DMat3, row: usize, col: usize) -> DMat2 {
     }
     b
 }
+/// The 4 by 4 matrix without one row and one column.
 fn sub4(m: M, row: usize, col: usize) -> DMat3 {
     let mut b = DMat3::ZERO;
     for i in 0..3 {
@@ -18,9 +24,11 @@ fn sub4(m: M, row: usize, col: usize) -> DMat3 {
     }
     b
 }
+/// Determinant of the submatrix, negated where `r + c` is odd.
 fn cofactor3(a: DMat3, r: usize, c: usize) -> f64 {
     sub3(a, r, c).determinant() * (-1f64).powi((r + c) as i32)
 }
+/// As [`cofactor3`], for a 4 by 4 matrix.
 fn cofactor4(a: M, r: usize, c: usize) -> f64 {
     sub4(a, r, c).determinant() * (-1f64).powi((r + c) as i32)
 }

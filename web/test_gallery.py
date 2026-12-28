@@ -1,4 +1,7 @@
-"""Run with python3 web/test_gallery.py after installing Playwright and Chromium."""
+"""Check the gallery page in Chromium: images, layout, viewer and keyboard.
+
+Run with python3 web/test_gallery.py after installing Playwright and Chromium.
+"""
 
 from pathlib import Path
 
@@ -6,6 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 def check(page):
+    """Check one window size. The page is opened as a file, without a server."""
     page.goto((Path(__file__).resolve().parents[1] / "index.html").as_uri())
     expect(page.locator("header .brand")).to_have_text("RayKit by Epsilon")
     expect(page.get_by_role("region", name="Native Rust studies")).to_be_visible()
@@ -19,7 +23,7 @@ def check(page):
         str(path.relative_to(root)) for path in (root / "docs/bonus").glob("*.jpg")
     }
     assert len(renders) == 7
-    readme = (root / "README.md").read_text()
+    readme = (root / "README.md").read_text(encoding="utf-8")
     studies = page.locator("#bonus .studies a")
     expect(studies).to_have_count(len(renders))
     for link in studies.all():
@@ -56,6 +60,7 @@ def check(page):
     expect(page.locator("dialog")).to_be_visible()
     page.keyboard.press("ArrowLeft")
     expect(page.locator("#title")).to_have_text("Polar Relay")
+    # Step through all 20 frames. The viewer wraps from the last to the first.
     for i in range(20):
         page.keyboard.press("ArrowRight")
         frame = frames.nth((10 + i) % 20)

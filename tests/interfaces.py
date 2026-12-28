@@ -1,4 +1,7 @@
-"""Run against installed Python wheel and ray-tracer executable."""
+"""Check that the SDK, CLI, HTTP, terminal and MCP interfaces agree.
+
+Run against installed Python wheel and ray-tracer executable, from the repository root.
+"""
 
 import asyncio
 import base64
@@ -19,6 +22,7 @@ from openapi_spec_validator import validate
 from PIL import Image
 from raykit.api import app
 
+# A small valid request, and invalid ones that every interface must refuse.
 params = {"scene": "sphere", "width": 24, "height": 12}
 bad = [
     {"scene": "../LICENSE"},
@@ -31,6 +35,7 @@ bad = [
 
 
 async def check_mcp(names, data):
+    """Start `raykit-mcp` and compare its answers with the other interfaces."""
     async with (
         stdio_client(StdioServerParameters(command="raykit-mcp")) as streams,
         ClientSession(*streams) as client,
@@ -53,6 +58,7 @@ async def check_mcp(names, data):
 
 
 def check_versions(client, schema, names):
+    """Check the version headers and that the old paths still work until their sunset."""
     api = schema["info"]["version"]
     current = client.get("/v1/version")
     assert current.json() == {"api": api, "major": "v1", "package": "0.1.0"}
@@ -82,6 +88,7 @@ def check_versions(client, schema, names):
 
 
 def check_key(client, schema, names):
+    """Check that a configured key protects both sets of paths but not the discovery pages."""
     assert schema["components"]["securitySchemes"]["ApiKey"]["scheme"] == "bearer"
     for path, method in (("scenes", "get"), ("render", "post")):
         security = schema["paths"][f"/v1/{path}"][method]["security"]
@@ -110,6 +117,7 @@ def check_key(client, schema, names):
 
 
 def main():
+    """Compare everything with the published contract and with the bytes of the CLI."""
     client = TestClient(app, base_url="http://localhost")
     schema = client.get("/openapi.json").json()
     validate(schema)

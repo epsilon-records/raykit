@@ -263,6 +263,23 @@ footer {
   font-size: 14px;
 }
 
+/* Release notes page. */
+.notes {
+  border-top: 1px solid var(--rule);
+  padding: 26px 0;
+}
+
+.notes ul {
+  padding-left: 20px;
+}
+
+.notes li {
+  max-width: 67ch;
+  margin: 10px 0;
+  color: #bbbabe;
+  overflow-wrap: anywhere;
+}
+
 /* Links are at least 48px tall and apart, so they are easy to tap. */
 .languages {
   margin: 12px 0 0 -12px;

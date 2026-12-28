@@ -4,6 +4,10 @@ from . import RenderError, render, scenes
 
 
 def main():
+    """Ask for a scene and a size until the user quits, and save each render here.
+
+    Ctrl-C and the end of the input also quit. A failure of the scene list ends the program.
+    """
     try:
         options = scenes()
         while True:
@@ -23,6 +27,7 @@ def main():
                 path = f"{scene}-{width}x{height}.jpg"
                 print(f"Rendering {path} ...", flush=True)
                 data = render(scene, width, height)
+                # Mode x never overwrites an existing file.
                 with open(path, "xb") as file:
                     file.write(data)
                 print(f"Saved {path}")

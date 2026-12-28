@@ -1,4 +1,7 @@
-"""Verify the second suite and print the Markdown table."""
+"""Verify the second suite and print the Markdown table.
+
+Frames are compared with the original Python renderer, or with Rust where Python did not run.
+"""
 
 import json
 from pathlib import Path
@@ -49,6 +52,7 @@ for case, n in sizes.items():
             mad = round(median(abs(x - m) for x in values), 6)
             assert [m, mad] == data[field + "_median_mad_ms"]
             times.append(f"{m:.3f} ({mad:.3f})")
+        # The share of the wall time during which some task waited for a CPU.
         pressure = median(
             us / (ms * 1000)
             for us, ms in zip(data["cpu_wait_us"], data["wall_ms"], strict=True)

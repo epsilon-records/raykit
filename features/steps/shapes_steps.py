@@ -1,3 +1,5 @@
+"""Behave steps for what all shapes share: transforms, parents and normals."""
+
 from math import pi, sqrt
 
 from behave import given, then, when

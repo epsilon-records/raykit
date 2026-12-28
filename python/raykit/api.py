@@ -24,11 +24,15 @@ LEGACY = {"/scenes", "/render"}
 DEPRECATED = "@1798070400"  # 2026-12-24
 SUNSET = "Fri, 24 Dec 2027 00:00:00 GMT"
 
+# The built-in documentation pages are off. /docs below serves RayKit's own page.
 app = FastAPI(title="RayKit", version=API_VERSION, docs_url=None, redoc_url=None)
 v1 = APIRouter()
+# Refusing other Host headers stops a website from reaching this server by DNS rebinding.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
 
+# Comments and not docstrings from here on, because FastAPI publishes the docstrings of
+# models and routes in docs/openapi.json.
 class Error(BaseModel):
     error: str
 
@@ -43,10 +47,12 @@ class Unauthorized(Exception):
     """The request lacks the configured API key."""
 
 
+# Every error has the same body: {"error": CODE}.
 def failure(code, status):
     return JSONResponse({"error": code}, status_code=status)
 
 
+# With auto_error off, a missing key reaches authorize, which decides if one is needed.
 bearer = HTTPBearer(
     auto_error=False,
     scheme_name="ApiKey",
@@ -54,6 +60,8 @@ bearer = HTTPBearer(
 )
 
 
+# Raise Unauthorized unless the key matches or none is configured. The environment is read
+# for each request. compare_digest takes the same time wherever the keys differ.
 def authorize(
     sent: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ):
@@ -71,6 +79,8 @@ protected = {
 }
 
 
+# Refuse a POST that is not JSON (415) or is larger than 4096 bytes (413). The bytes
+# are counted as they arrive, so this does not depend on Content-Length.
 @app.middleware("http")
 async def limit(request: Request, call_next):
     if request.method == "POST":
@@ -86,6 +96,7 @@ async def limit(request: Request, call_next):
             if size > 4096:
                 return failure("invalid_request", 413)
             chunks.append(part)
+        # The stream can be read only once, so keep the body for the route to parse.
         request._body = b"".join(chunks)
     return await call_next(request)
 
@@ -106,6 +117,7 @@ async def label(request: Request, call_next):
     return response
 
 
+# Hide the validation details, which would repeat the client's input.
 @app.exception_handler(RequestValidationError)
 async def invalid(request, exc):
     return failure("invalid_request", 422)
@@ -118,6 +130,7 @@ async def unauthorized(request, exc):
     return response
 
 
+# 504 when the render took too long, 503 when it cannot run now.
 @app.exception_handler(RenderError)
 async def failed(request, exc):
     return failure(str(exc), 504 if str(exc) == "timeout" else 503)
@@ -169,6 +182,7 @@ app.add_api_route(
 )
 
 DOCS = Path(__file__).parent / "docs"
+# The page handles an API key. Allow only its own script and style, and calls to this server.
 DOCS_HEADERS = {
     "Cache-Control": "no-store",
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; "
@@ -184,11 +198,13 @@ def docs():
     return FileResponse(DOCS / "index.html", headers=DOCS_HEADERS)
 
 
+# The Literal type is the allowlist: any other name gets a 422 and no file is read.
 @app.get("/docs/{name}", include_in_schema=False)
 def docs_asset(name: Literal["docs.js", "style.css"]):
     return FileResponse(DOCS / name, headers=DOCS_HEADERS)
 
 
 def main():
+    """Serve on 127.0.0.1:8000. Listing the scenes first fails early without a renderer."""
     scenes()
     uvicorn.run(app, host="127.0.0.1", port=8000, limit_concurrency=16)

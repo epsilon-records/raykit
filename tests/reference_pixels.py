@@ -1,4 +1,9 @@
-"""Regenerate linear fixtures with the Python reference from repository root."""
+"""Regenerate linear fixtures with the Python reference from repository root.
+
+Runs the scene scripts with `camera.render` replaced, so that each one renders a few pixels.
+`tests/NAME.rgb` holds one `r g b` line per pixel, row by row, in linear floats. The Rust tests
+compare against these files.
+"""
 
 import contextlib
 import io
@@ -15,6 +20,11 @@ class Captured(Exception):
 
 
 def capture(cam, world):
+    """Render a small frame, write the fixture and leave the script with `Captured`.
+
+    `scene` and `render` are globals that the loop below sets. The view stays the same because
+    every frame is twice as wide as high.
+    """
     width = 24 if scene == "teapot" else 16
     cam.hsize = width
     cam.vsize = width // 2

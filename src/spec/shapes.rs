@@ -1,4 +1,6 @@
+//! `features/shapes.feature`: transforms, materials and normals that all shapes share.
 use super::*;
+/// A sphere inside a group with transform `m`, inside a group turned by 90 degrees about Y.
 fn nested(m: M) -> World {
     compile(Group {
         transform: M::from_rotation_y(PI / 2.),
@@ -56,6 +58,7 @@ fn line_46_computing_the_normal_on_a_transformed_shape() {
         v(0., 0.97014, -0.24254),
     )
 }
+// Rust objects have no parent link. The equivalent fact is that a lone object has no extra transform.
 #[test]
 fn line_53_a_shape_has_a_parent_attribute() {
     let root = Group::default();

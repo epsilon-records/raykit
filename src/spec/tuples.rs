@@ -1,5 +1,10 @@
+//! `features/tuples.feature`: vector and colour arithmetic, checked against `glam`.
+//!
+//! The Python code marks points with w = 1 and vectors with w = 0. In Rust the renderer uses three
+//! components and picks `transform_point3` or `transform_vector3`; `DVec4` appears only here.
 use super::*;
 use glam::DVec4;
+/// Operands of the subtraction cases, and their difference.
 fn a() -> V {
     v(3., 2., 1.)
 }
@@ -9,6 +14,7 @@ fn b() -> V {
 fn difference() -> V {
     v(-2., -4., -6.)
 }
+/// The tuple of the negation and scaling cases, which is neither a point nor a vector.
 fn tuple() -> DVec4 {
     DVec4::new(1., -2., 3., -4.)
 }

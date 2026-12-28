@@ -1,3 +1,5 @@
+"""Behave steps for the point light."""
+
 from behave import given, then, when
 
 from tuple import color, point, point_light

@@ -1,3 +1,8 @@
+"""Render the same scene as `render_scene.py` under the name used for shadows.
+
+Run from the repository root. Writes `images/shawdows.ppm`.
+"""
+
 import os.path
 import sys
 
@@ -28,6 +33,8 @@ if __name__ == "__main__":
     floor.material.specular = 0
     w.objects.append(floor)
 
+    # The transforms apply from right to left: size, stand upright, turn by 45 degrees and
+    # move back, so that the two walls meet in a corner at z = 5.
     left_wall = sphere()
     left_wall.transform = (
         translation(0, 0, 5)
@@ -48,6 +55,7 @@ if __name__ == "__main__":
     right_wall.material = floor.material
     w.objects.append(right_wall)
 
+    # The large sphere, then a smaller object on each side of it.
     middle = sphere()
     middle.transform = translation(-0.5, 1, 0.5)
     middle.material = material()
@@ -72,6 +80,7 @@ if __name__ == "__main__":
     left.material.specular = 0.3
     w.objects.append(left)
 
+    # Width, height and field of view in radians. The eye is above the floor, 5 units back.
     cam = camera(200, 100, pi / 3)
     cam.transform = view_transform(point(0, 1.5, -5), point(0, 1, 0), vector(0, 1, 0))
 

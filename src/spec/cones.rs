@@ -1,4 +1,6 @@
+//! `features/cones.feature`: side hits, end caps and normals of the double cone.
 use super::*;
+/// The infinite, open double cone with its tip at the origin.
 fn cone() -> Shape {
     Shape::Axial {
         cone: true,

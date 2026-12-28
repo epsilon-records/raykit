@@ -1,4 +1,7 @@
+//! `features/materials.feature`: default values and the Phong model for one light.
 use super::*;
+/// Traces a ray from `eye` to the origin of a wall facing negative Z, lit from `pos`, and compares
+/// the grey result with `expected`. `shadow` puts a sphere between the light and the wall.
 fn lighting(eye: V, pos: V, shadow: bool, expected: f64) {
     let mut w = World::default();
     w.add(Shape::Plane, M::from_rotation_x(-PI / 2.), mat());

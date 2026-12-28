@@ -1,4 +1,7 @@
+//! "Floodline": a flooded underground station with a train at the platform.
 use super::*;
+/// Builds the scene. Nine identical bays, five units apart, repeat the red frames and lanterns to
+/// give the hall its depth.
 pub(super) fn build() -> (World, Camera) {
     let mut w = setup(v(0.012, 0.17, 0.123), v(0.004, 0.01, 0.028), 0.018);
     w.lights = vec![
@@ -10,6 +13,7 @@ pub(super) fn build() -> (World, Camera) {
     let lamp = neon(v(6., 0.094, 0.012));
     let teal = neon(v(0.24, 2.1, 1.3));
     let ink = dark();
+    // One bay: a pair of columns, hanging lanterns, wall panels, platform edges and a numbered beam.
     for j in 0..9 {
         let z = j as f64 * 5. - 3.;
         let frame = t(v(0., 0., z));
@@ -21,6 +25,7 @@ pub(super) fn build() -> (World, Camera) {
                 rod(&mut w, col, V::Y * h, V::Y * (h + 0.17), 0.292, ink)
             }
             box_at(&mut w, col, v(0., 2.8, -0.25), v(0.055, 1.54, 0.02), lamp);
+            // A stack of three lanterns on the inner side of the column.
             for k in 0..3 {
                 let lantern = frame * t(v(x - side * 0.91, 4. - k as f64 * 0.89, 0.));
                 rod(&mut w, lantern, -V::Y * 0.36, V::Y * 0.36, 0.224, lamp);
@@ -79,6 +84,7 @@ pub(super) fn build() -> (World, Camera) {
             );
             wire(&mut w, v(x, 5., z), v(x, 5., z + 5.), 0.5, 0.048, ink);
         }
+        // Crossbeams with a light strip and the bay number, counting down from 10 with distance.
         box_at(&mut w, frame, V::Y * 4.92, v(4.76, 0.12, 0.17), red);
         box_at(&mut w, frame, V::Y * 5.7, v(5., 0.28, 0.34), red);
         box_at(&mut w, frame, V::Y * 6.02, v(5.2, 0.09, 0.43), ink);
@@ -96,6 +102,7 @@ pub(super) fn build() -> (World, Camera) {
         box_at(
             &mut w,
             I,
+            // The running rails, with light strips just outside them.
             v(side * 0.87, 0.051, 12.),
             v(0.061, 0.08, 21.),
             chrome(),
@@ -108,6 +115,7 @@ pub(super) fn build() -> (World, Camera) {
             lamp,
         );
     }
+    // Sleepers across the track.
     for i in 0..30 {
         box_at(
             &mut w,
@@ -117,6 +125,8 @@ pub(super) fn build() -> (World, Camera) {
             ink,
         )
     }
+    // The train front. Its windows, headlights and stripe are thin boxes set just in front of the body
+    // so that they do not share a plane with it.
     let train = t(v(0., 0.46, 3.8));
     for i in -5..=5 {
         let m = train * t(v(i as f64 * 0.102, 0.52, -0.16)) * rz(-0.4);

@@ -1,3 +1,7 @@
+//! `features/rays.feature`: positions along a ray, and transforming rays.
+//!
+//! Transforming a ray does not normalise its direction. The same `t` therefore names the same point in
+//! object space as in world space. The distance to that point can differ, because a transform can scale it.
 use super::*;
 
 #[test]

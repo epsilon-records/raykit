@@ -1,3 +1,5 @@
+"""Behave steps for tuples: points, vectors, colours and their arithmetic."""
+
 from math import sqrt
 
 from behave import given, then, when

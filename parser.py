@@ -1,3 +1,10 @@
+"""Wavefront OBJ reader for polygon meshes.
+
+It reads `v`, `vt`, `vn`, `f`, `g`, `o` and `s` records. Faces become triangles.
+Continued lines and relative (negative) indices work. Other records are counted and
+skipped. Malformed input raises `ValueError` with the line number.
+"""
+
 from math import isfinite
 
 from group import add_child, group, static_mesh
@@ -6,6 +13,11 @@ from tuple import cross, dot, magnitude, normalize, point, vector
 
 
 def obj_to_group(parser, static=False):
+    """Return the parsed faces as one group.
+
+    `static=True` returns a `static_mesh`, which is much faster for large models but does
+    not allow changes to its triangles.
+    """
     g = static_mesh() if static else group()
     for tri in parser.faces:
         add_child(g, tri)
@@ -15,6 +27,7 @@ def obj_to_group(parser, static=False):
 
 
 def fan_triangulation(vertices):
+    """Split a convex polygon into triangles that share its first corner."""
     # `vertices` is the list of points for ONE face, in order.
     return [
         triangle(vertices[0], vertices[i], vertices[i + 1])
@@ -23,15 +36,25 @@ def fan_triangulation(vertices):
 
 
 def triangulate(points, warped=False):
+    """Split a simple polygon into triangles and return tuples of corner positions.
+
+    Convex and concave outlines work in either direction. `warped` also permits a quad that
+    is not flat, which is cut from its first to its third corner. Raises `ValueError` for
+    polygons that are collapsed, without area, not flat, touching or crossing themselves.
+    """
     origin = points[0]
     offsets = [p - origin for p in points]
     size = max(map(magnitude, offsets))
     if not size:
         raise ValueError("collapsed face")
+    # Working relative to the first corner and the largest distance from it makes the
+    # tolerances below independent of the size and position of the polygon.
     q = [v * (1 / size) for v in offsets]
     normal = vector(0, 0, 0)
+    # The sum has twice the area as its length, also for concave outlines.
     for i, v in enumerate(q):
         normal += cross(q[i - 1], v)
+    # The reasons for 1e-12 (area and turns) and 1e-7 (flatness) are not recorded.
     eps = 1e-12
     if magnitude(normal) <= eps:
         raise ValueError("zero area")
@@ -43,6 +66,7 @@ def triangulate(points, warped=False):
     ids = list(range(len(q)))
 
     def turn(a, b, c):
+        """Return a positive number if a, b, c turn the same way as the whole outline."""
         return dot(n, cross(q[b] - q[a], q[c] - q[a]))
 
     _check_edges(ids, q, turn, eps)
@@ -50,7 +74,10 @@ def triangulate(points, warped=False):
 
 
 def _check_edges(ids, q, turn, eps):
+    """Raise `ValueError` if edges of the outline touch or cross each other."""
+
     def touches(a, b, c):
+        """Return whether corner `c` lies on the edge from `a` to `b`."""
         return abs(turn(a, b, c)) <= eps and dot(q[c] - q[a], q[c] - q[b]) <= eps
 
     for a in ids:
@@ -59,11 +86,17 @@ def _check_edges(ids, q, turn, eps):
             d = (c + 1) % len(q)
             if c not in (a, b) and touches(a, b, c):
                 raise ValueError("touching edges")
+            # Edges cross when each one has its ends on both sides of the other.
             if turn(a, b, c) * turn(a, b, d) < 0 and turn(c, d, a) * turn(c, d, b) < 0:
                 raise ValueError("crossing edges")
 
 
 def _clip(ids, turn, eps):
+    """Cut off ears until one triangle is left.
+
+    An ear is a convex corner whose triangle contains no other corner. Every simple polygon
+    with more than three corners has one, so finding none means the outline is not simple.
+    """
     result = []
     while len(ids) > 3:
         for i in range(len(ids)):
@@ -82,6 +115,11 @@ def _clip(ids, turn, eps):
 
 
 def reference(token, p):
+    """Read a face corner such as `7`, `7/2`, `7//3` or `-1/-1/-1`.
+
+    Returns the vertex, texture and normal indices, with None for a missing part. Indices
+    count from 1. Negative ones count back from the latest record.
+    """
     fields = token.split("/")
     if len(fields) > 3 or not fields[0] or not fields[-1]:
         raise ValueError("bad face token")
@@ -102,6 +140,14 @@ def reference(token, p):
 
 
 class parser:
+    """Everything read from one file.
+
+    - `vertices`, `normals`, `textures`: OBJ counts from 1, so entry 0 is a placeholder.
+    - `groups`: triangles by group name. A face can be in several groups.
+    - `faces`: all triangles in file order.
+    - `ignored`: records without effect here, including blank and comment lines.
+    """
+
     def __init__(self):
         self.vertices = [point(0, 0, 0)]
         self.normals = [vector(0, 0, 0)]
@@ -112,6 +158,10 @@ class parser:
 
 
 def _records(file):
+    """Yield (line, key, arguments) with comments removed and continued lines joined.
+
+    The line number is that of the first line of the record.
+    """
     pending = ""
     for line, raw in enumerate(file.splitlines(), 1):
         if not pending:
@@ -128,6 +178,11 @@ def _records(file):
 
 
 def _attribute(p, key, args):
+    """Store a `v`, `vt` or `vn` record.
+
+    Positions and normals need exactly three finite numbers. Texture coordinates may have
+    one to three. A zero normal has no direction and is refused.
+    """
     values = tuple(map(float, args))
     if (
         not all(map(isfinite, values))
@@ -145,6 +200,11 @@ def _attribute(p, key, args):
 
 
 def _face(p, args, warped_quads, obj, smooth, names, sums):
+    """Triangulate a face and store its triangles in the current groups.
+
+    In a smoothing group, the normals of the triangles are added up per corner in `sums`.
+    Their length is twice the triangle's area, so large faces count for more.
+    """
     refs = [reference(t, p) for t in args]
     pts = [p.vertices[r[0]] for r in refs]
     for ids in triangulate(pts, warped_quads):
@@ -162,6 +222,7 @@ def _face(p, args, warped_quads, obj, smooth, names, sums):
 
 
 def _smoothing(name):
+    """Return the smoothing group number. `off` is 0 and `on` is 1."""
     value = {"off": "0", "on": "1"}.get(name, name)
     group_number = int(value)
     if group_number < 0:
@@ -170,7 +231,14 @@ def _smoothing(name):
 
 
 def parse_obj_file(file, *, warped_quads=False):
+    """Parse OBJ text and return a `parser`.
+
+    `warped_quads` permits quads that are not flat, as `triangulate` describes. Errors
+    name the line where the record starts.
+    """
     p = parser()
+    # `sums` is keyed by object, smoothing group and vertex, so that faces in different
+    # groups keep a sharp edge between them.
     names, obj, smooth = ["default_group"], "", None
     sums = {}
     for start, key, args in _records(file):
@@ -195,6 +263,12 @@ def parse_obj_file(file, *, warped_quads=False):
 
 
 def _finish(p, sums):
+    """Add corner normals to the triangles that need them.
+
+    A normal from the file comes first, then the average of the smoothing group, then the
+    flat normal. The flat one is negated because `triangle` stores it the other way round
+    from the sums. Faces with neither smoothing nor normals stay flat.
+    """
     for t in p.faces:
         normals = []
         for i, _, j in t.refs:

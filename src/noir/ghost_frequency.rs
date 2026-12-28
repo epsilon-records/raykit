@@ -1,4 +1,6 @@
+//! "Ghost Frequency": a radio studio with a tape recorder, a waveform monitor and a mixing desk.
 use super::*;
+/// Builds the scene from three tilted frames: `face` for the recorder, `monitor` and `desk`.
 pub(super) fn build() -> (World, Camera) {
     let mut w = setup(v(0.042, 0.083, 0.086), v(0.002, 0.006, 0.02), 0.006);
     w.lights = vec![
@@ -9,6 +11,7 @@ pub(super) fn build() -> (World, Camera) {
     let amber = neon(v(4., 0.76, 0.033));
     let steel = matte(v(0.13, 0.21, 0.23));
     let black = dark();
+    // Tape recorder. All its parts sit at increasing distance in front of the face (negative Z).
     let face = t(v(-1.3, 1.8, 1.)) * ry(-0.15);
     box_at(&mut w, face, V::ZERO, v(2.42, 1.87, 0.5), steel);
     box_at(&mut w, face, v(0., 0., -0.52), v(2.29, 1.77, 0.028), black);
@@ -19,6 +22,7 @@ pub(super) fn build() -> (World, Camera) {
         0.045,
         amber,
     );
+    // One reel with five arms, its knobs, the tape run and half of the level meter.
     for side in [-1., 1.] {
         let m = face * t(v(side * 1.08, 0.32, -0.61));
         rod(&mut w, m, V::ZERO, -V::Z * 0.11, 0.96, chrome());
@@ -84,6 +88,7 @@ pub(super) fn build() -> (World, Camera) {
         v(1.24, 1., 0.025),
         neon(v(0.002, 0.065, 0.067)),
     );
+    // Grid lines on the screen, drawn once level and once turned by 90 degrees.
     for i in -5..=5 {
         for a in [0., PI / 2.] {
             box_at(
@@ -95,6 +100,8 @@ pub(super) fn build() -> (World, Camera) {
             )
         }
     }
+    // The trace: a 20 rad/unit wave inside a Gaussian envelope plus a slow drift. Each rod runs slightly
+    // past the next sample (0.0184 against a step of 0.01833) so that no gaps show.
     for i in 0..120 {
         let x = i as f64 / 120. * 2.2 - 1.1;
         let p = |x: f64| {
@@ -124,6 +131,7 @@ pub(super) fn build() -> (World, Camera) {
             ..black
         },
     );
+    // One channel strip: scale marks, slider at a hashed position, three knobs and a button.
     for k in -13..14 {
         let strip = desk * t(v(k as f64 * 0.34, 0., 0.));
         for j in 0..10 {
@@ -170,6 +178,7 @@ pub(super) fn build() -> (World, Camera) {
             if k % 3 == 0 { amber } else { mint },
         )
     }
+    // Pipes and hanging cables behind the equipment.
     for j in -9..=9 {
         let x = j as f64 * 0.57;
         rod(&mut w, I, v(x, 0., 4.), v(x, 6., 4.), 0.245, steel);
@@ -191,6 +200,7 @@ pub(super) fn build() -> (World, Camera) {
             )
         }
     }
+    // Racks at both sides of the frame.
     for x in [-4.6, 4.6] {
         for y in 0..5 {
             let m = t(v(x, y as f64, 1.));

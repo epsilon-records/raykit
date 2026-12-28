@@ -1,3 +1,5 @@
+"""Behave steps for groups: children, intersections and nested transforms."""
+
 from behave import given, then, when
 
 from group import add_child, group

@@ -1,3 +1,5 @@
+"""Behave steps for transforms: translation, scaling, rotation, shearing and the view."""
+
 from math import pi, sqrt
 
 from behave import given, then, when
